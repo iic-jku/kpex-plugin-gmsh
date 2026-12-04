@@ -41,8 +41,11 @@ from klayout_pex_plugins.gmsh.solids import BodyKind, scene_solids
 from .conftest import DATA
 
 
-COARSE = {'mesh_size_edge_um': 5.0, 'mesh_size_max_um': 40.0}
-"""Enough for checking groups and volumes, and fast."""
+COARSE = {'mesh_size_edge_um': 5.0, 'mesh_size_max_um': 10.0}
+"""Fast volume/group checks. A 40 µm maximum can fail boundary recovery in
+Gmsh 4.15.2 on the IHP stack's thin films; 10 µm keeps these checks reliable.
+The production default for this stack is finer still (8.4 µm).
+"""
 
 
 def physical_groups(msh_path: str):

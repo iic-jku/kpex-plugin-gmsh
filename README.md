@@ -62,7 +62,7 @@ How the default edge size does on the ihp-sg13g2 test design `overlap_plates_100
 ## How the mesh is built
 
 - **Occupancy:** the domain is sliced at every z where a solid starts or ends. Per slab, conductors and the ground plane claim their regions first, then the dielectrics by wrap depth, then the background. The resulting prisms fill the domain exactly once.
-- **Conformal films:** grow along their WRAPS chain, as PEX25D specifies. A film wrapping a film that covers the field lies on top of it there.
+- **Conformal films:** top and side thicknesses add along the WRAPS chain. `THICKNESS_ON_FIELD` is the cumulative height from the root conductor's bottom, including earlier films. An outer film adds material on the field only above the earlier films' occupied height. This field coverage also exists when the root layer has no conductor shapes.
 - **Conformal mesh:** the prisms are extruded with OpenCASCADE and fragmented, so touching solids share faces.
 
 ## Migration
@@ -106,6 +106,13 @@ this API to integrate electric displacement on closed surfaces around conductors
 poetry install
 poetry run pytest
 ```
+
+When `palace` is on `PATH`, the suite also solves two small layered
+parallel-plate capacitors and checks their capacitance against
+`C = epsilon_0 A / sum(d_i / epsilon_r_i)`. These tests check dielectric
+geometry independently of another exporter. They skip when Palace is absent.
+Run external simulations sequentially in a memory-limited container with
+disabled swap and one thread.
 
 ## Acknowledgements
 
