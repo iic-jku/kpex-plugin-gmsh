@@ -70,6 +70,31 @@ How the default edge size does on the ihp-sg13g2 test design `overlap_plates_100
 Moving from `klayout-pex-plugin-gmsh`? Install the renamed plugins in a fresh
 environment with `kpex>=0.12.0` to avoid registering the same exporters twice.
 
+## Internal integration surfaces
+
+Python callers can request closed, axis-aligned box surfaces without introducing
+conductors or changing the dielectric materials:
+
+```python
+from klayout_pex_plugins.gmsh import BoxPartition, GmshMeshOptions, write_mesh
+
+mesh = write_mesh(
+    scene, GmshMeshOptions(), "mesh-output",
+    box_partitions=[BoxPartition("charge_A", (-0.5, -0.5, 0.9), (6.5, 8.5, 1.8))],
+)
+```
+
+- Bounds are in micrometers and must be finite and strictly ordered
+- Boxes must lie strictly inside the domain and must not overlap or touch each other
+- Every box face must lie entirely in dielectric, with dielectric mesh cells on both sides
+- A box may enclose a conductor, but may not intersect its surface
+- Terminal and exterior boundary tags stay unchanged
+- `MeshResult.internal_surfaces` returns the physical groups in request order
+
+The caller records these groups' purpose and geometry in its own typed contract.
+The existing `mesh.json` material and terminal mapping is unchanged. Palace uses
+this API to integrate electric displacement on closed surfaces around conductors.
+
 ## Requirements
 
 - `kpex>=0.12.0,<1` (plugin API `v1` is provisional)

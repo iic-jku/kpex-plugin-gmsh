@@ -41,13 +41,14 @@ attributes and Elmer body / boundary indices. Coordinates are in µm.
 from __future__ import annotations
 
 import contextlib
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from importlib import metadata
 import json
 import math
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from kpex.log import debug, info
 from kpex.plugin_api.v1 import ExportError, ExporterUnavailable
@@ -70,6 +71,37 @@ SIZE_GROWTH = 0.5
 """How fast elements grow away from conductor edges: size increase per distance."""
 
 MAX_EDGE_SAMPLES = 2000
+
+
+@dataclass(frozen=True)
+class BoxPartition:
+    """Closed internal mesh surface, without changing materials or terminals.
+
+    Bounds are in micrometers. The surface must lie strictly inside the domain
+    and entirely in dielectric, and partitions must not overlap or touch.
+    """
+
+    name: str
+    lower_um: Tuple[float, float, float]
+    upper_um: Tuple[float, float, float]
+
+    def __post_init__(self):
+        try:
+            valid = (isinstance(self.name, str) and bool(self.name)
+                     and len(self.lower_um) == len(self.upper_um) == 3
+                     and all(not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v)
+                             for v in (*self.lower_um, *self.upper_um))
+                     and all(a < b and math.isfinite(b - a)
+                             for a, b in zip(self.lower_um, self.upper_um)))
+            if valid:
+                x, y, z = (b - a for a, b in zip(self.lower_um, self.upper_um))
+                valid = math.isfinite(2 * (x*y + x*z + y*z))
+        except (TypeError, OverflowError):
+            valid = False
+        if not valid:
+            raise ExportError('Box partition needs a name and finite, strictly ordered three-dimensional bounds')
+        object.__setattr__(self, 'lower_um', tuple(self.lower_um))
+        object.__setattr__(self, 'upper_um', tuple(self.upper_um))
 
 
 @dataclass(frozen=True)
@@ -104,6 +136,9 @@ class MeshResult:
     body_names_path: Optional[str] = None
     """Electrical identities when distinct bodies need disambiguated solver labels."""
 
+    internal_surfaces: List[PhysicalGroup] = field(default_factory=list)
+    """Requested partitions, in input order. Caller records their purpose and geometry."""
+
     @property
     def paths(self) -> List[str]:
         return [self.msh_path, self.groups_path] + ([self.body_names_path] if self.body_names_path else [])
@@ -112,7 +147,7 @@ class MeshResult:
 def write_mesh(scene: PEX25DScene,
                settings: GmshMeshOptions,
                output_dir_path: str,
-               prefix: str = '') -> MeshResult:
+               prefix: str = '', *, box_partitions: Sequence[BoxPartition] = ()) -> MeshResult:
     """
     Mesh ``scene`` and write ``<prefix>mesh.msh`` (gmsh 2.2, ASCII), plus
     ``<prefix>mesh.json`` naming each physical group.
@@ -129,12 +164,13 @@ def write_mesh(scene: PEX25DScene,
     from kpex.plugin_api.v1 import write_solver_body_map
 
     solids = scene_solids(scene, settings.field_margin_um)
+    _validate_partitions(solids, box_partitions)
 
     os.makedirs(output_dir_path, exist_ok=True)
     result = MeshResult(msh_path=os.path.join(output_dir_path, f"{prefix}mesh.msh"),
                         groups_path=os.path.join(output_dir_path, f"{prefix}mesh.json"))
     with _session(gmsh, settings.verbose):
-        _build(gmsh, solids, result)
+        _build(gmsh, solids, result, box_partitions)
         _generate(gmsh, settings, solids, result)
         gmsh.write(result.msh_path)
 
@@ -165,7 +201,27 @@ def _session(gmsh: Any, verbose: bool) -> Iterator[None]:
             gmsh.finalize()
 
 
-def _build(gmsh: Any, solids: SceneSolids, result: MeshResult):
+def _validate_partitions(solids: SceneSolids, partitions: Sequence[BoxPartition]):
+    names = {body.name for body in solids.bodies} | {OUTER_BOUNDARY}
+    lower = (solids.um(solids.field.left), solids.um(solids.field.bottom), solids.um(solids.zlow))
+    upper = (solids.um(solids.field.right), solids.um(solids.field.top), solids.um(solids.zhigh))
+    for i, partition in enumerate(partitions):
+        if not isinstance(partition, BoxPartition):
+            raise ExportError('Mesh partitions must be BoxPartition values')
+        if partition.name in names:
+            raise ExportError(f"Duplicate mesh partition or body name '{partition.name}'")
+        names.add(partition.name)
+        if any(not (a < lo < hi < b) for a, lo, hi, b in
+               zip(lower, partition.lower_um, partition.upper_um, upper)):
+            raise ExportError(f"Box partition '{partition.name}' must lie strictly inside the mesh domain")
+        for other in partitions[:i]:
+            if all(a <= d and c <= b for a, b, c, d in
+                   zip(partition.lower_um, partition.upper_um, other.lower_um, other.upper_um)):
+                raise ExportError(f"Box partitions '{partition.name}' and '{other.name}' overlap or touch")
+
+
+def _build(gmsh: Any, solids: SceneSolids, result: MeshResult,
+           partitions: Sequence[BoxPartition] = ()):
     from .solids import BodyKind
 
     occ = gmsh.model.occ
@@ -179,9 +235,18 @@ def _build(gmsh: Any, solids: SceneSolids, result: MeshResult):
     debug(f"{len(body_of_volume)} volumes before fragmenting")
 
     inputs = [(3, volume) for volume in body_of_volume]
-    if len(inputs) > 1:
+    boxes = [(3, occ.addBox(*p.lower_um, *(b-a for a, b in zip(p.lower_um, p.upper_um))))
+             for p in partitions]
+    partition_faces: List[List[int]] = []
+    if len(inputs) > 1 or boxes:
         # The prisms are disjoint, so each fragment comes from exactly one of them.
-        _, children = occ.fragment(inputs[:1], inputs[1:])
+        _, children = occ.fragment(inputs[:1], inputs[1:] + boxes)
+        occ.synchronize()
+        for parts in children[len(inputs):]:
+            # Boundary of the union, excluding interfaces between its fragments.
+            counts = Counter(face for dim, volume in parts if dim == 3
+                             for _, face in gmsh.model.getBoundary([(3, volume)], oriented=False))
+            partition_faces.append([face for face, count in counts.items() if count == 1])
         fragments: Dict[int, Body] = {}
         for (_, parent), parent_children in zip(inputs, children):
             for _, child in parent_children:
@@ -233,6 +298,17 @@ def _build(gmsh: Any, solids: SceneSolids, result: MeshResult):
     if outer_faces:
         result.outer_boundary = _physical_group(
             gmsh, 2, outer_faces, len(result.terminals) + 1, OUTER_BOUNDARY)
+    remaining_faces = {tag for _, tag in gmsh.model.getEntities(2)}
+    for partition, faces in zip(partitions, partition_faces):
+        if not faces or any(face not in remaining_faces or len(gmsh.model.getAdjacencies(2, face)[0]) != 2
+                            for face in faces):
+            raise ExportError(f"Box partition '{partition.name}' intersects a conductor or domain boundary")
+        x, y, z = (b-a for a, b in zip(partition.lower_um, partition.upper_um))
+        area = sum(occ.getMass(2, face) for face in faces)
+        if not math.isclose(area, 2*(x*y + x*z + y*z), rel_tol=1e-9, abs_tol=0):
+            raise ExportError(f"Box partition '{partition.name}' has incomplete surface geometry")
+        tag = len(result.terminals) + 2 + len(result.internal_surfaces)
+        result.internal_surfaces.append(_physical_group(gmsh, 2, faces, tag, partition.name))
 
 
 def _extrude(occ: Any, polygon: Any, z: float, height: float, scale: float) -> List[int]:

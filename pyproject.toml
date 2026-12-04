@@ -1,6 +1,6 @@
 [project]
 name = "kpex-plugin-gmsh"
-version = "0.3.0"
+version = "0.3.1"
 description = "gmsh volume meshes of KPEX PEX25D scenes, for FEM solvers"
 authors = [{ name = "Martin Köhler", email = "info@martinjankoehler.com" }]
 license = "GPL-3.0-or-later"

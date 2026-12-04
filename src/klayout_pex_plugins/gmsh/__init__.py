@@ -30,7 +30,7 @@ gmsh and KLayout load on export, so plugin discovery works without them.
 """
 
 from .exporter import GmshSceneExporter
-from .mesh import LENGTH_UNIT_M, OUTER_BOUNDARY, MeshResult, PhysicalGroup, write_mesh
+from .mesh import BoxPartition, LENGTH_UNIT_M, OUTER_BOUNDARY, MeshResult, PhysicalGroup, write_mesh
 from .options import GmshMeshOptions, parse_options
 
 
@@ -39,6 +39,7 @@ def create_exporter() -> GmshSceneExporter:
 
 
 __all__ = [
+    'BoxPartition',
     'GmshMeshOptions',
     'GmshSceneExporter',
     'LENGTH_UNIT_M',
