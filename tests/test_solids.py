@@ -64,7 +64,8 @@ def test_prisms_fill_the_domain_exactly_once(scene: str, request: pytest.Fixture
     ((1.15, 0.25, 1.2), 'cap'),        # ... grown once more by the outer film
     ((1.25, 0.25, 1.2), 'ild'),        # the band fills what the films leave
     ((-1.5, -1.5, 1.02), 'lint'),      # on the field: lint from met1's bottom ...
-    ((-1.5, -1.5, 1.1), 'cap'),        # ... and cap on top of lint, not inside it
+    ((-1.5, -1.5, 1.075), 'cap'),      # ... cap occupies the remaining cumulative field height
+    ((-1.5, -1.5, 1.101), 'ild'),      # its field ends at 1.0 + 0.1, not 1.05 + 0.1
     ((-1.5, -1.5, 0.5), 'fox'),
     ((-1.5, -1.5, 2.2), 'air'),        # the background above the last band
 ], ids=lambda value: value if isinstance(value, str) else None)

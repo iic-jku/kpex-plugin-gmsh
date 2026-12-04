@@ -33,10 +33,11 @@ the domain at every z where a solid starts or ends makes that rule a sequence of
 2D booleans per slab. The result covers the domain exactly once, which is what a
 volume mesher needs.
 
-Conformal films grow incrementally along their WRAPS chain, as the format
-specifies: a film's solid is the solid it wraps, grown sideways and upward, plus
-a slab over the field where the wrapped solid is absent. A film that wraps a film
-covering the field therefore lies on top of it there.
+Conformal films grow incrementally above and beside their chain's root
+conductor. Their field heights are instead cumulative from its bottom face.
+Earlier films retain occupancy, so an outer film only adds field material
+where its own field height exceeds theirs; the field slab is never grown by
+THICKNESS_OVER_WRAPPED.
 
 Coordinates stay in integer grid units; :attr:`SceneSolids.grid_um` converts.
 """
@@ -57,7 +58,7 @@ from kpex.plugin_api.v1 import (
 )
 
 if TYPE_CHECKING:
-    from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene
+    from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene, ResolvedDielectric
 
 
 class BodyKind(Enum):
@@ -267,27 +268,47 @@ class _SolidsBuilder:
         if dielectric.kind != kinds.DIELECTRIC_KIND_CONFORMAL:
             raise ExportError(f"Dielectric '{name}' has no kind")
 
-        wrapped = self._solid(dielectric.wraps)
-        lateral = dielectric.thickness_beside_wrapped
-        solid = [(region.sized(lateral) if lateral else region, zlow,
-                  zhigh + dielectric.thickness_over_wrapped)
-                 for region, zlow, zhigh in wrapped]
-        if dielectric.thickness_on_field > 0:
-            footprint = kdb.Region()
-            for region, _, _ in wrapped:
-                footprint += region
-            bottom = self._bottom(dielectric.wraps)
-            solid.append((self.field_region - footprint, bottom,
-                          bottom + dielectric.thickness_on_field))
-        return solid
+        return self._conformal_solid(dielectric)
 
-    def _bottom(self, name: str) -> int:
-        """The bottom face of a profile, which a film on the field is measured from."""
-        if name in self.layers:
-            return self.layers[name].zlow
-        if name in self.dielectrics:
-            return self.dielectrics[name].zlow
-        return self.scene.ground_plane.zlow
+    def _conformal_solid(self, dielectric: ResolvedDielectric) -> List[Claim]:
+        """Coat the root conductor independently of the film's cumulative field slab."""
+        lateral = over = 0
+        film = dielectric
+        seen = set()
+        while True:
+            if film.name in seen:
+                raise ExportError(f"WRAPS chain through '{film.name}' is cyclic")
+            seen.add(film.name)
+            lateral += film.thickness_beside_wrapped
+            over += film.thickness_over_wrapped
+            root = film.wraps
+            if root not in self.dielectrics:
+                break
+            film = self.dielectrics[root]
+            if film.kind != pex25d.proto.dielectric.DIELECTRIC_KIND_CONFORMAL:
+                raise ExportError(f"Conformal dielectric '{dielectric.name}' wraps non-conformal '{root}'")
+
+        if root in self.layers:
+            profile = self.layers[root]
+            footprint = self._shapes_of_layer(root)
+        elif self.scene.HasField('ground_plane') and root == self.scene.ground_plane.name:
+            profile = self.scene.ground_plane
+            footprint = self.ground_region
+        else:
+            raise ExportError(f"Conformal dielectric '{dielectric.name}' has no conductor root '{root}'")
+
+        grown = footprint.sized(lateral) if lateral else footprint
+        top = profile.zhigh + over
+        solid = [(grown, profile.zlow, top)]
+        if dielectric.thickness_on_field > 0:
+            field_top = profile.zlow + dielectric.thickness_on_field
+            solid.append((self.field_region - grown, profile.zlow, field_top))
+            if field_top > top:
+                # The field also reaches this height beside the root, but it
+                # must not increase the specified coating over the metal.
+                solid.append((grown - footprint, top, field_top))
+        return [(region, zlow, zhigh) for region, zlow, zhigh in solid
+                if zhigh > zlow and not region.is_empty()]
 
     def _shapes_of_layer(self, layer_name: str) -> kdb.Region:
         """Every conductor's geometry on one layer, unioned across nets."""
