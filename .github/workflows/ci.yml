@@ -95,6 +95,13 @@ jobs:
         poetry check --lock
         poetry install --no-interaction
 
+    # Use the reviewed domain contract until its first core release is available.
+    # Advance the declared dependency floor and lock before publishing this plugin.
+    - name: Install matching core domain contract
+      run: >
+        poetry run pip install --no-deps
+        "kpex @ git+https://github.com/iic-jku/kpex.git@53763483193c71df8398dc22759e40e6d0f7946a"
+
     - name: "[🐍] Run tests"
       run: poetry run pytest --color no -rA
 
