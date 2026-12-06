@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+import math
 from typing import Any, Mapping, Optional, Type, TypeVar
 
 from kpex.plugin_api.v1 import ExportError
@@ -45,10 +46,13 @@ class GmshMeshOptions:
 
     field_margin_um: float = 8.0
     """
-    How far the domain reaches beyond the finite geometry, sideways and above the
-    stack. Ignored when the scene carries a domain, which says it outright. Same
+    Physical stack truncation beyond the finite geometry, sideways and above the
+    stack. Ignored when the scene specifies its extent explicitly. Same
     name and default as the FasterCap exporters' option.
     """
+
+    exterior_padding_um: float = 0.0
+    """Background added on all six sides of the fixed stack window, rounded up to its grid."""
 
     mesh_size_edge_um: Optional[float] = None
     """
@@ -77,8 +81,13 @@ class GmshMeshOptions:
                     or not isinstance(value, allowed):
                 raise TypeError(f"'{field.name}' must be {type_name}"
                                 f"{' or None' if optional else ''}, not {value!r}")
-        if self.field_margin_um < 0:
-            raise ValueError("'field_margin_um' must not be negative")
+        for name in ('field_margin_um', 'exterior_padding_um'):
+            try:
+                valid = math.isfinite(getattr(self, name)) and getattr(self, name) >= 0
+            except OverflowError:
+                valid = False
+            if not valid:
+                raise ValueError(f"'{name}' must be finite and nonnegative")
         for name in ('mesh_size_edge_um', 'mesh_size_max_um', 'mesh_size_min_um'):
             if getattr(self, name) is not None and getattr(self, name) <= 0:
                 raise ValueError(f"'{name}' must be positive")

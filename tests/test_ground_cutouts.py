@@ -105,6 +105,7 @@ def test_native_field_boundaries_fail_before_box_construction(ground_cutout: Any
     # Avoid invoking any native boolean with a rejected endpoint. The public
     # entry point must reject the field before native box construction wraps it.
     with patch.object(_SolidsBuilder, 'build', return_value=None), patch(
+            'klayout_pex_plugins.gmsh.solids._with_exterior', return_value=None), patch(
             'klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as native_box:
         if accepted:
             scene_solids(ground_cutout, 8)

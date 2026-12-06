@@ -55,6 +55,7 @@ from kpex.plugin_api.v1 import ExportError, ExporterUnavailable
 
 if TYPE_CHECKING:
     from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene
+    from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain
 
     from .options import GmshMeshOptions
     from .solids import Body, SceneSolids
@@ -128,6 +129,9 @@ class MeshResult:
     mesh_size_max_um: Optional[float] = None
     """Largest element size used."""
 
+    domain: Optional[ElectrostaticDomain] = None
+    """Typed receipt of physical stack and numerical extents used by the mesh."""
+
     node_count: int = 0
     tetrahedron_count: int = 0
     terminal_faces: List[int] = field(default_factory=list, repr=False)
@@ -163,12 +167,12 @@ def write_mesh(scene: PEX25DScene,
     from .solids import scene_solids
     from kpex.plugin_api.v1 import write_solver_body_map
 
-    solids = scene_solids(scene, settings.field_margin_um)
+    solids = scene_solids(scene, settings.field_margin_um, exterior_padding_um=settings.exterior_padding_um)
     _validate_partitions(solids, box_partitions)
 
     os.makedirs(output_dir_path, exist_ok=True)
     result = MeshResult(msh_path=os.path.join(output_dir_path, f"{prefix}mesh.msh"),
-                        groups_path=os.path.join(output_dir_path, f"{prefix}mesh.json"))
+                        groups_path=os.path.join(output_dir_path, f"{prefix}mesh.json"), domain=solids.domain)
     with _session(gmsh, settings.verbose):
         _build(gmsh, solids, result, box_partitions)
         _generate(gmsh, settings, solids, result)

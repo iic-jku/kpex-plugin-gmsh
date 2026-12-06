@@ -168,7 +168,7 @@ def test_public_api_export(overlap_plates, tmp_path: Path):
     ({'delaunay_b': 1.0}, "unexpected keyword argument 'delaunay_b'"),
     ({'mesh_size_max_um': 'fine'}, "'mesh_size_max_um' must be float or None"),
     ({'verbose': 1}, "'verbose' must be bool"),
-    ({'field_margin_um': -1.0}, "must not be negative"),
+    ({'field_margin_um': -1.0}, "must be finite and nonnegative"),
 ], ids=['unknown', 'type', 'bool', 'value'])
 def test_invalid_options_are_export_errors(two_nets, tmp_path: Path, options, message: str):
     with pytest.raises(pex25d.ExportError, match=message):

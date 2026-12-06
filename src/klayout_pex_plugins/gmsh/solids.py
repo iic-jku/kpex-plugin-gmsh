@@ -44,14 +44,14 @@ Coordinates stay in integer grid units; :attr:`SceneSolids.grid_um` converts.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field as dataclass_field
+from dataclasses import dataclass, field as dataclass_field, replace
 from enum import Enum
-from fractions import Fraction
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 import klayout.db as kdb
 
 from kpex import pex25d
+from .domain import domain_geometry, grid_um, padding_grid_units
 from kpex.plugin_api.v1 import (
     ExportError, GroundGeometryError, check_native_ground_coordinate, retained_ground_region,
     conductor_body, ground_body, solver_body_names, region_of,
@@ -59,6 +59,7 @@ from kpex.plugin_api.v1 import (
 
 if TYPE_CHECKING:
     from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene, ResolvedDielectric
+    from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain
 
 
 class BodyKind(Enum):
@@ -97,6 +98,9 @@ class SceneSolids:
     bodies: List[Body]
     """Conductors first, then dielectrics in occupancy order, the background last."""
 
+    domain: ElectrostaticDomain
+    """Fixed stack window and actual numerical exterior, on the exact scene grid."""
+
     prisms: List[Prism] = dataclass_field(default_factory=list)
 
     conductor_thickness: Optional[int] = None
@@ -109,33 +113,45 @@ class SceneSolids:
 Claim = Tuple[kdb.Region, int, int]
 
 
-def length_unit_um(units) -> Fraction:
-    unit = pex25d.proto.units.Units
-    factors = {
-        unit.LENGTH_UNIT_UM: Fraction(1),
-        unit.LENGTH_UNIT_NM: Fraction(1, 1000),
-        unit.LENGTH_UNIT_M: Fraction(1_000_000),
-    }
-    if units.length not in factors:
-        raise ExportError("The scene declares no length unit")
-    return factors[units.length]
-
-
-def scene_solids(scene: PEX25DScene, field_margin_um: float) -> SceneSolids:
-    """Split the domain of ``scene`` into disjoint prisms by the occupancy rule."""
+def scene_solids(scene: PEX25DScene, field_margin_um: float, *,
+                 exterior_padding_um: float = 0.0) -> SceneSolids:
+    """Split the fixed physical stack, then surround it with background only."""
+    padding_grid_units(exterior_padding_um, scene.units)
     try:
-        return _SolidsBuilder(scene, field_margin_um).build()
+        solids = _SolidsBuilder(scene, field_margin_um).build()
+        return _with_exterior(solids, exterior_padding_um)
     except GroundGeometryError as exc:
         raise ExportError(f"Gmsh ground geometry cannot be represented: {exc}") from exc
+
+
+def _with_exterior(solids: SceneSolids, padding_um: float) -> SceneSolids:
+    physical = solids.domain.physical_stack_extent
+    domain = domain_geometry(solids.domain.units,
+        (physical.lower_left.x, physical.lower_left.y, physical.lower_left.z),
+        (physical.upper_right.x, physical.upper_right.y, physical.upper_right.z),
+        padding_um, solids.domain.background_relative_permittivity)
+    padding = domain.exterior_padding_grid
+    if padding == 0:
+        return solids
+    box = domain.numerical_extent
+    for coordinate in (box.lower_left.x, box.lower_left.y, box.lower_left.z,
+                       box.upper_right.x, box.upper_right.y, box.upper_right.z):
+        check_native_ground_coordinate(coordinate)
+    outer = kdb.Box(box.lower_left.x, box.lower_left.y, box.upper_right.x, box.upper_right.y)
+    background = solids.bodies[-1]
+    # Keep every original prism unchanged. The annulus and two end slabs are
+    # disjoint from the fixed window and from one another.
+    extra = [Prism(background, kdb.Region(outer) - kdb.Region(solids.field), solids.zlow, solids.zhigh),
+             Prism(background, kdb.Region(outer), box.lower_left.z, solids.zlow),
+             Prism(background, kdb.Region(outer), solids.zhigh, box.upper_right.z)]
+    return replace(solids, field=outer, zlow=box.lower_left.z, zhigh=box.upper_right.z,
+                   domain=domain, prisms=[*solids.prisms, *extra])
 
 
 class _SolidsBuilder:
     def __init__(self, scene: PEX25DScene, field_margin_um: float):
         self.scene = scene
-        if not scene.units.grid_denominator:
-            raise ExportError("The scene declares no grid")
-        grid = Fraction(scene.units.grid_numerator, scene.units.grid_denominator)
-        self.grid_um = float(grid * length_unit_um(scene.units))
+        self.grid_um = float(grid_um(scene.units))
         self.field_margin = int(round(field_margin_um / self.grid_um))
 
         self.layers = {layer.name: layer for layer in scene.layers}
@@ -194,7 +210,10 @@ class _SolidsBuilder:
                        [(self.field_region, zlow, zhigh)]))
 
         solids = SceneSolids(grid_um=self.grid_um, field=self.field, zlow=zlow, zhigh=zhigh,
-                             bodies=[body for body, _ in claims])
+                             bodies=[body for body, _ in claims],
+                             domain=domain_geometry(self.scene.units,
+                                 (self.field.left, self.field.bottom, zlow),
+                                 (self.field.right, self.field.top, zhigh), 0.0, background.permittivity))
         thicknesses = [self.layers[conductor_region.layer].zhigh
                        - self.layers[conductor_region.layer].zlow
                        for conductor in self.scene.conductors
