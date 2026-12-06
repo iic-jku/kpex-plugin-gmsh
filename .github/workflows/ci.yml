@@ -99,19 +99,20 @@ jobs:
     # Advance the declared dependency floor and lock before publishing this plugin.
     - name: Install matching core domain contract
       run: |
-        poetry run python -m pip install "grpcio-tools>=1.81,<1.82"
+        python_exe="$(poetry env info --executable | tr -d '\r')"
+        "$python_exe" --version
+        "$python_exe" -m pip install grpcio-tools==1.81.0
         git init .ci-core
         git -C .ci-core remote add origin https://github.com/iic-jku/kpex.git
         git -C .ci-core fetch --depth 1 origin 53763483193c71df8398dc22759e40e6d0f7946a
         git -C .ci-core checkout --detach FETCH_HEAD
-        python_exe="$(poetry run python -c 'import sys; print(sys.executable)' | tr -d '\r')"
         (
           cd .ci-core
           "$python_exe" scripts/build/generate_protobuf.py
           "$python_exe" scripts/gen_tech_pb kpex_protobuf
         )
-        poetry run python -m pip install --no-deps --force-reinstall ./.ci-core
-        poetry run python -c "from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain"
+        "$python_exe" -m pip install --no-deps --force-reinstall ./.ci-core
+        "$python_exe" -c "from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain"
 
     - name: "[🐍] Run tests"
       run: poetry run pytest --color no -rA
