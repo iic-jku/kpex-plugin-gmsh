@@ -581,6 +581,149 @@ files = [
 ]
 
 [[package]]
+name = "grpcio"
+version = "1.86.0"
+description = "HTTP/2-based RPC framework"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+files = [
+    {file = "grpcio-1.86.0-cp310-cp310-linux_armv7l.whl", hash = "sha256:8eaa374e482c2f46cea30a1c53e46697d2ade19290fa6632956203d8f7ccd501"},
+    {file = "grpcio-1.86.0-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:34bda042fee510e7fc30c4c7b4e817cba2e75cad47f6ab007595289c36ad1638"},
+    {file = "grpcio-1.86.0-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:2a9477cea42980b084f7291be7557ddf227abe0506e2fa1a472763a45ad26880"},
+    {file = "grpcio-1.86.0-cp310-cp310-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:e235c7ea8edcb317b73df6e131a0f230d7d2d53747c60be5c360a86a7b938dba"},
+    {file = "grpcio-1.86.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:9b4d0de8df5d8e58c6086d2c2e988bd6e9fa0d26dff4cfb14cd1404c018f3410"},
+    {file = "grpcio-1.86.0-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:661b058cbd13c49d8d4c2120b83c217c7a6eceff9aa38913a11ca8be12dc6df4"},
+    {file = "grpcio-1.86.0-cp310-cp310-musllinux_1_2_i686.whl", hash = "sha256:4dd2a0c9fc196a1151e12e541ca96d5c0eadff9d6bc0d0a5dd21feb0decc61da"},
+    {file = "grpcio-1.86.0-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:d624be31244efd7a8e819cb9b4c0b072483b77adc1809be5c0abf4f8b5c9adcf"},
+    {file = "grpcio-1.86.0-cp310-cp310-win32.whl", hash = "sha256:25be6bea70594c519ca6cd3c10c12572f5bb1f341b501f27994d20b538ffaacb"},
+    {file = "grpcio-1.86.0-cp310-cp310-win_amd64.whl", hash = "sha256:3764a1f737bc31853148de29c3f13ef046296f6964384f6dd2305ad7874d28d0"},
+    {file = "grpcio-1.86.0-cp311-cp311-linux_armv7l.whl", hash = "sha256:1fff0d62aac08d0646398cf20f412165821343c67915f12cddd61b36d2a164de"},
+    {file = "grpcio-1.86.0-cp311-cp311-macosx_11_0_universal2.whl", hash = "sha256:9940acd2a95d461ebe1943ed42b80a035069cf5821fa79a743ba1cd82065a240"},
+    {file = "grpcio-1.86.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:dc77c6f0c20d78ed200e07d7f2a0dee94b18e54aa8e79f1b5d35c041a71b1500"},
+    {file = "grpcio-1.86.0-cp311-cp311-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:7cd192868525e6fd09c4f25ff7363fb4957ca59f4305f7e432573da088038648"},
+    {file = "grpcio-1.86.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:4d8c823c00cb3e04cdad1371195feb71bd481fda8a2288ab861470a712ce9e2d"},
+    {file = "grpcio-1.86.0-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:d25d1b81de0475430a50677d7e89775a486f5901aa047426d2903fdebd38ef98"},
+    {file = "grpcio-1.86.0-cp311-cp311-musllinux_1_2_i686.whl", hash = "sha256:3b00206d1f5235394105cd1b1fa940fc7c374b6f092d114ee88f7afaba35f831"},
+    {file = "grpcio-1.86.0-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:fb281b74217d180c67ae8a074520d31be3144f0182c3c65ae44ab6bc9e80cbae"},
+    {file = "grpcio-1.86.0-cp311-cp311-win32.whl", hash = "sha256:880c388602a5f6589728bb9ece688114b1f2db22fce8f0325c278f68997af2c8"},
+    {file = "grpcio-1.86.0-cp311-cp311-win_amd64.whl", hash = "sha256:542d4c139283b6789041d49017560e7f912f89c0d065f44925a810b4287ea6ac"},
+    {file = "grpcio-1.86.0-cp312-cp312-linux_armv7l.whl", hash = "sha256:95320480e43edb6795cdccc3316dffbf4d6c81e1cca0849f37b6791882ba39be"},
+    {file = "grpcio-1.86.0-cp312-cp312-macosx_11_0_universal2.whl", hash = "sha256:ed6430f75d8db431623dfd389da761066fe832e5b61c0954a2ae87a45f2b64b5"},
+    {file = "grpcio-1.86.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:3010ca98899cda6d8de08cfb8a853c178f323d1129a338f74517034933156f75"},
+    {file = "grpcio-1.86.0-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:1f6260eff94727f229b3d9888108437605867780ab3ada4ad111d8a59ec41746"},
+    {file = "grpcio-1.86.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:89c611fed8c28cc7963d92ce5364f4f380c8928186db90b636046aa52944cd5c"},
+    {file = "grpcio-1.86.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:ddf72d915b1a2d5e2d1ff38b8d317c6163e556cfadd6eb4029494cb254bf6b7b"},
+    {file = "grpcio-1.86.0-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:06a04a04d1da86161175bc529ecce34ff7a7a7befa8551bd3da766eba344b84e"},
+    {file = "grpcio-1.86.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:ff1af6568b843f50109adffaefdc3349f6cc8a105aa9eac27d2dfc7901569919"},
+    {file = "grpcio-1.86.0-cp312-cp312-win32.whl", hash = "sha256:802155da8a7e1c607ddc82ffb7dd6f7fc2418e032169e1d1b3554c214e2c9284"},
+    {file = "grpcio-1.86.0-cp312-cp312-win_amd64.whl", hash = "sha256:252acbb3d7998a86d3f20ef9f6f0cf875a4be161f3ec1371ca2688e7dc04b501"},
+    {file = "grpcio-1.86.0-cp313-cp313-linux_armv7l.whl", hash = "sha256:05f5422dff0c76a84ea882ad3bfdff57c3e451ef86b41998e1157dd090818601"},
+    {file = "grpcio-1.86.0-cp313-cp313-macosx_11_0_universal2.whl", hash = "sha256:6cad3d405f2e6e4d2d3fbfe067bd9831cc1e90a7425c759534ff7ce4d60721b0"},
+    {file = "grpcio-1.86.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a7d969459deb815cbb8e2a3c3a445df1836c55c32f2a94f208bb09c9ce8d4580"},
+    {file = "grpcio-1.86.0-cp313-cp313-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:279e35b453bd56c33b372e1d70a5b7af47749c2b2c8045d6a51e462f4b386e18"},
+    {file = "grpcio-1.86.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7142c2f150e6196367fc85ad83b5b56c9bdef987bd05eecadf7f112d93e43f76"},
+    {file = "grpcio-1.86.0-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:1eba68c2861d971eb527852fcacaee98f0458c5247ba70166b235fdd81fe70e8"},
+    {file = "grpcio-1.86.0-cp313-cp313-musllinux_1_2_i686.whl", hash = "sha256:6f40704bafe7c785756ab1fd10224d8fafde8b23dd6ae850a5e7073efcbdf336"},
+    {file = "grpcio-1.86.0-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:575c25ca0ab31c218d7df321b26d5b4254923d020ad947d8bf88e349cc3aea97"},
+    {file = "grpcio-1.86.0-cp313-cp313-win32.whl", hash = "sha256:124fc5cba154306621afd7cd392ede7609ade119075fe59e574b0976e5f770c7"},
+    {file = "grpcio-1.86.0-cp313-cp313-win_amd64.whl", hash = "sha256:1cc260ef6da895a237eb2331014b6ac49f1ea92c36e6eeaebbf3f6f662284d83"},
+    {file = "grpcio-1.86.0-cp314-cp314-linux_armv7l.whl", hash = "sha256:3d7fe49fadd809f39ed3ee4efd521416e702e925fce8d44ae9dd871664f18c60"},
+    {file = "grpcio-1.86.0-cp314-cp314-macosx_11_0_universal2.whl", hash = "sha256:d0346dfab4babf8741b403eb52bc266c832959a81fb566b9eeb6e9ab3827b7e3"},
+    {file = "grpcio-1.86.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:548ea59c81a96cb4b6f6fcc3053f699936a863c627a45384d38c5b70c3a36dd9"},
+    {file = "grpcio-1.86.0-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:57c2ce15038c54822956bacc7747aa705ae39e85d82a8c35ef5a26a4e680438d"},
+    {file = "grpcio-1.86.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3eab914117329874ce1b1906c64046d5059ac86a04679198ec9313571fd1a37d"},
+    {file = "grpcio-1.86.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:47ff57b52b733cf9b1e25efa7050d565286a9adaa0b86cda93ead1a61fb8138b"},
+    {file = "grpcio-1.86.0-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:0108144acfc20b248ff6c015fa08aaf74d4f8c306f652d51a1d84dfe8f84c8d5"},
+    {file = "grpcio-1.86.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:5a4bce60490d6a89fd519d864c1109162b9d10ddab7e2d59f1d8df1e78519f4a"},
+    {file = "grpcio-1.86.0-cp314-cp314-win32.whl", hash = "sha256:b1f9f2bdb8d9c744e3d3f6fc5f2317dd42338d824f5fe967a7f3de898c874815"},
+    {file = "grpcio-1.86.0-cp314-cp314-win_amd64.whl", hash = "sha256:03d72aae6f35a5b6b6f00fe077153e2ddeb47cd936d791f0a236b587a425816f"},
+    {file = "grpcio-1.86.0-cp315-cp315-linux_armv7l.whl", hash = "sha256:cb4523c25d1d0ef582c27e5007cbae30c29e392a2e5b533f24830f4088a71ce8"},
+    {file = "grpcio-1.86.0-cp315-cp315-macosx_10_15_universal2.whl", hash = "sha256:e59c68f643224faac2e62e0d77d08329d7ae81a75badef7da816f34f60d24128"},
+    {file = "grpcio-1.86.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:a57fcc5c3aabc0070880187a6c49d422af7525fee4be230b60dd1f608e8da997"},
+    {file = "grpcio-1.86.0-cp315-cp315-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:6e1c88c0ec8b04e38dcd8e42396d9558c6eacb7ec7efae1ac2821bcdaabef7f2"},
+    {file = "grpcio-1.86.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:8e77318897f99c91a1169bd563a69aa99de55ff75a2b6f1e4602593d5b3e7261"},
+    {file = "grpcio-1.86.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:6ffdcf7164314fa12b3776089a173224d17f40df5609c8d7386aaab758be2c4c"},
+    {file = "grpcio-1.86.0-cp315-cp315-musllinux_1_2_i686.whl", hash = "sha256:a918758e4721e6d0b1586ae9ccfbffcba811d46ff886aea618390ad702f39bf4"},
+    {file = "grpcio-1.86.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:c3b041af9830f9433eeca3bba534e2001a17be64b5d48786773be2818c99c174"},
+    {file = "grpcio-1.86.0-cp315-cp315-win32.whl", hash = "sha256:127090b9b9eda3884aa909f52956f0db271156465ee1df8050c77e1356cca20e"},
+    {file = "grpcio-1.86.0-cp315-cp315-win_amd64.whl", hash = "sha256:d822d38ac70742b5f1788b06529bdd243c1c172b8d3c05ab16f7b20e711e2f8e"},
+    {file = "grpcio-1.86.0.tar.gz", hash = "sha256:2abff0d9fc4ddf18b9cc5ad9c6464065eadd8166dbf752ca8321f69932173975"},
+]
+
+[package.dependencies]
+typing-extensions = ">=4.12,<5.0"
+
+[package.extras]
+protobuf = ["grpcio-tools (>=1.86.0)"]
+
+[[package]]
+name = "grpcio-tools"
+version = "1.81.2"
+description = "Protobuf code generator for gRPC"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+files = [
+    {file = "grpcio_tools-1.81.2-cp310-cp310-linux_armv7l.whl", hash = "sha256:7a0b1f692718e4221051b4b3ce893fbfc821da7fd2a422199d4787853653099d"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:fb9eb792c11ee30354cc37502c8e8ce07f8d7f483b6a9037ba8bb848bcab1873"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:85eeb125d6d5aef63dad7b007f0358bea43523cf3d558b4412aa925ad260434f"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:b481d4e6e10b60d45004c06d82057cb22ce865d5e8affc4fdbbe34530230f586"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:00a01b3b8537ccfb567502daf08a782cbced56ff011578e44055b169d6738c3b"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:762f400be73206ce7e77a76517c9d9404b0e92dafa0ee45e368bc390ade5156e"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-musllinux_1_2_i686.whl", hash = "sha256:fd6c22ee13678bb6c6f221c7b69eb961954826032f68259c3c3c54b45efdc99f"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:f9f94fa95155463652dcc71a75c08b6ea5a6b62744144b2502e840885814c0b1"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-win32.whl", hash = "sha256:474dbde3e9728ba9edeabaaab56d878025beb2f68119045a4021975dce1f05e7"},
+    {file = "grpcio_tools-1.81.2-cp310-cp310-win_amd64.whl", hash = "sha256:3a530e2098389259be1fc8e220a21e1666064675675445b10d4bc95d5039572d"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-linux_armv7l.whl", hash = "sha256:5055076e8bf8a566329c271695fe86bb4ce6a782a6513f9906c7b6bc7729d838"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-macosx_11_0_universal2.whl", hash = "sha256:aff59cf6c0ecc415e9b689b6c0bf4f01a1490db3ee1d5b024ae67d4ca3861f3b"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d4028c74869b08ddc9b4f1f6b3786fcaccb54e4e995e0047b002a8dd4bff13bf"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:4b6ef36fb7fa1b177f1586e961b4beff514170ab0e8f10d9bd47bd2fbbf2978d"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:eca31846a3460f21f098ae2b0a450194868f769ec70db8485c88c2ef02dc0764"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:6edc4069a3d880a5b87c32b6fed5d5609c2e0971a6c410a5ae861c77dabb93e1"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-musllinux_1_2_i686.whl", hash = "sha256:49233aaef995daf3e093c8724b7702c6c9fbc0d7624c949f385062f62d0a275f"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:d173ec84d7c1e71074bb106a20c0b513bab9325ae1c6d6bb48de3d249d6696e9"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-win32.whl", hash = "sha256:e93a50836788e4f2db6af3a7b7f51461fda8d9a1ba9fbd837d16d50852eb04c8"},
+    {file = "grpcio_tools-1.81.2-cp311-cp311-win_amd64.whl", hash = "sha256:d3541050821bf992c1e287f2e97d33054e2e37b2e5f86f8d60e293d7ac4408bb"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-linux_armv7l.whl", hash = "sha256:2cc694e97ef90a7f5158d089b4deac109189c4f1338a9fa258c3de2d96dab118"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-macosx_11_0_universal2.whl", hash = "sha256:602b69362f116a3d8d83e73de024f082fa03f9845799ccfd11b184de0fab1ad8"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:68263f330940b0c2e788f9cdad1f09b6af5cf5fbf30bb9b796fcd55a09919037"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:54d2215bcbdbb5af0b29af226fba2b0cd71902187a933836defd3918cfb53b3b"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:63ec73188faa52a3b89b1866f6dc613cb0fb36626158f8a35125b8f803986723"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:b2920e340248fa8c1c34dfbadd5bf0d2f6c2b435beb3380026cccf1c8d21a8e3"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:6ed7ff682b86ec155a6eaff4384b521dc93601e089865763b64d16fb14f81780"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:d1c79c5f5a25a877ccaad60a7974e06c5e75f40084e2cabbed6061005133dc70"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-win32.whl", hash = "sha256:0a766706e83365e8be46a59d769a4dbeb1097340b0718d9f3d5e7d6da5bd5177"},
+    {file = "grpcio_tools-1.81.2-cp312-cp312-win_amd64.whl", hash = "sha256:499a5a5b5757bcc4eb7ed6df02ffeadd76e5d88e6e1df8a7f8ca20055eb7269a"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-linux_armv7l.whl", hash = "sha256:46d8d98b7ef9094c9dea24dce1b4b4f793f5719e6781b11bc4e57768a3511e2f"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-macosx_11_0_universal2.whl", hash = "sha256:03dfdf976a2db74556ce042969abdfbd69aa7347c08e343564da7960656754fb"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:c024ec0e9158fcf4ffd76378df54e8b1c306cb1b54bf95409c474d1067fb3d6f"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:04174f4bb76ac42a804cc0e8c6155300003f059226c8f175b572dcf457a8500f"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3723ad585491d93fae50cdc10ef4f384045e835c1de1529d0be307fe26e022a7"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:c9cbfc4fccc655a9c0cdfe4766688d0db07a10036918e4510861d28988908367"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-musllinux_1_2_i686.whl", hash = "sha256:7456db3bb009508324cffeb505e3aed2c2343ccdd288c7cf088e1f4f437168b2"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:b4fec1d62ab2fab36a3b66b5c1d39861c7a45fe486ed95be1f087fdcfb193319"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-win32.whl", hash = "sha256:5432e110f8e327d82669a906cdd94e32832cdf5d493b6643bf78bbd2558d81b2"},
+    {file = "grpcio_tools-1.81.2-cp313-cp313-win_amd64.whl", hash = "sha256:f692cf8985ddb6225d0e8f74a0b3e258b288a1c09f813d5e08e0c1e9fd50e80b"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-linux_armv7l.whl", hash = "sha256:23937f5cac96973c8776eb6295d37ecfff5a6ea30688cd49452f13040ee608ed"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-macosx_11_0_universal2.whl", hash = "sha256:1046539db7f3f37304c311c0895a9b95d4ae6b1641e14b54253c318f46f2f3f3"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:bf313b72f13dce04dcf71a919ea2b451e92813f94695fd1e2aa80a050096699e"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:829b816decf6e45ac8fdcfd9212a68d92cf428d72ad2015fdf563493747ddeca"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:33c441ffa94f8edb5b9f1b13fe4d97792624631fd6536bfd97c9eed16e9fad18"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:4a8c24af970b0a7a2d2ba77ac09995138b03ed1927eb3bc22827f914fbd76341"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:de6bf12b9364c0613022c45cb42045a81c8b94766e0180e81aa3c6588bbb52df"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:a985c1fdf9c0e1bb89e2a9611df13963375e5623c32a6dd64ffae4c385dc1a59"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-win32.whl", hash = "sha256:74bfa1e07da9b22375fe02881a9209225d60bfc30e7c3cb8cbfe2ff102a9b22d"},
+    {file = "grpcio_tools-1.81.2-cp314-cp314-win_amd64.whl", hash = "sha256:846c2510be685aa4f568c127f4b5c3f20da00b26c8b1ab71d34efdb7b88fdaf6"},
+    {file = "grpcio_tools-1.81.2.tar.gz", hash = "sha256:bcf40db61c3640fac520dea55939efb62733fa800e7080b1da3d666440e9dc54"},
+]
+
+[package.dependencies]
+grpcio = ">=1.81.2"
+protobuf = ">=6.33.5,<7.0.0"
+setuptools = ">=77.0.1"
+
+[[package]]
 name = "iniconfig"
 version = "2.3.0"
 description = "brain-dead simple config-ini parsing"
@@ -796,6 +939,8 @@ files = [
     {file = "klayout-0.30.14-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:122e1297fe54cdc3e8445ad0d4b95a1ad96b53b9fe2d40bb43a1de06680cd7d4"},
     {file = "klayout-0.30.14-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:de419b1fd7e914203830be62595f38b839fd60f5c3c1f3de6889a1e8d1e6bc5b"},
     {file = "klayout-0.30.14-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:8d7fe9590cdc4c5fc11cce824dea63bcb637b40441a1815b1464e5f75b6549a8"},
+    {file = "klayout-0.30.14-cp315-cp315-win32.whl", hash = "sha256:8749869a448e1df071f368d05aebebd0a0f1236b5e1a8699353a982b137908fe"},
+    {file = "klayout-0.30.14-cp315-cp315-win_amd64.whl", hash = "sha256:8f482e43c05378c12ec81323c8f4c7c2a2e1bad2735548d65f3a0c8baa9f8742"},
     {file = "klayout-0.30.14-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:fad44687aea9f1e44f7cfaee8718872d9244af5068aaab664a3effacd89cc02a"},
     {file = "klayout-0.30.14-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:7503790d149808f370120b4b8fac8f28fc5ba69bf0733e6c16f65df988cc62c1"},
     {file = "klayout-0.30.14-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:002e61e8c0fbefe20cc1aea0ae84654e06d4f59e1bc432686d7a7a5e2ad60d86"},
@@ -806,15 +951,13 @@ files = [
 
 [[package]]
 name = "kpex"
-version = "0.12.0"
+version = "0.15.0"
 description = "Parasitic Extraction Tool for KLayout"
 optional = false
-python-versions = "<4.0,>=3.12"
+python-versions = ">=3.12,<4.0"
 groups = ["main"]
-files = [
-    {file = "kpex-0.12.0-py3-none-any.whl", hash = "sha256:10b871281d689e584951f6a279c8630459eb22b25d9d0c7e759177f676e2e88e"},
-    {file = "kpex-0.12.0.tar.gz", hash = "sha256:40d8ba09d06678c61b3670fa35a5dea0d17cebdd448d619417976347d1931cb5"},
-]
+files = []
+develop = false
 
 [package.dependencies]
 cairosvg = ">=2.7.1"
@@ -824,6 +967,11 @@ packaging = ">=24.0"
 protobuf = ">=6.33.5"
 rich = ">=13.9.4"
 rich-argparse = ">=1.6.0"
+scipy = ">=1.14"
+
+[package.source]
+type = "directory"
+url = "../kpex"
 
 [[package]]
 name = "markdown-it-py"
@@ -1142,20 +1290,22 @@ testing = ["coverage", "pytest", "pytest-benchmark"]
 
 [[package]]
 name = "protobuf"
-version = "7.36.2"
+version = "6.33.6"
 description = ""
 optional = false
-python-versions = ">=3.10"
-groups = ["main"]
+python-versions = ">=3.9"
+groups = ["main", "dev"]
 files = [
-    {file = "protobuf-7.36.2-cp310-abi3-macosx_10_9_universal2.whl", hash = "sha256:cbc70b17ee27e28894c7fee8bb04be1abead49e936bc70eb60052531eee2079e"},
-    {file = "protobuf-7.36.2-cp310-abi3-manylinux2014_aarch64.whl", hash = "sha256:e11e1f0180583a2af89db6a2ecd9e8dc40aa6d2988ca175bfd0e6d12ea72d74e"},
-    {file = "protobuf-7.36.2-cp310-abi3-manylinux2014_s390x.whl", hash = "sha256:f4fee11ec330d238b34a05c9b675f693c20415d1c5bd7d5320cc2f8a798eb9cf"},
-    {file = "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl", hash = "sha256:89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2"},
-    {file = "protobuf-7.36.2-cp310-abi3-win32.whl", hash = "sha256:912c1221170e16c08d1f086762f563dd61ff83c18b5fa6652952dfaded66f728"},
-    {file = "protobuf-7.36.2-cp310-abi3-win_amd64.whl", hash = "sha256:a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353"},
-    {file = "protobuf-7.36.2-py3-none-any.whl", hash = "sha256:bdb3a345d48db958e6ce1f18e508beb0cc981d64f24088427549c866cd039f1e"},
-    {file = "protobuf-7.36.2.tar.gz", hash = "sha256:497d0463ff3316681da6c0b9e8d06cb465d61abce00b613ab42226175644d1bb"},
+    {file = "protobuf-6.33.6-cp310-abi3-win32.whl", hash = "sha256:7d29d9b65f8afef196f8334e80d6bc1d5d4adedb449971fefd3723824e6e77d3"},
+    {file = "protobuf-6.33.6-cp310-abi3-win_amd64.whl", hash = "sha256:0cd27b587afca21b7cfa59a74dcbd48a50f0a6400cfb59391340ad729d91d326"},
+    {file = "protobuf-6.33.6-cp39-abi3-macosx_10_9_universal2.whl", hash = "sha256:9720e6961b251bde64edfdab7d500725a2af5280f3f4c87e57c0208376aa8c3a"},
+    {file = "protobuf-6.33.6-cp39-abi3-manylinux2014_aarch64.whl", hash = "sha256:e2afbae9b8e1825e3529f88d514754e094278bb95eadc0e199751cdd9a2e82a2"},
+    {file = "protobuf-6.33.6-cp39-abi3-manylinux2014_s390x.whl", hash = "sha256:c96c37eec15086b79762ed265d59ab204dabc53056e3443e702d2681f4b39ce3"},
+    {file = "protobuf-6.33.6-cp39-abi3-manylinux2014_x86_64.whl", hash = "sha256:e9db7e292e0ab79dd108d7f1a94fe31601ce1ee3f7b79e0692043423020b0593"},
+    {file = "protobuf-6.33.6-cp39-cp39-win32.whl", hash = "sha256:bd56799fb262994b2c2faa1799693c95cc2e22c62f56fb43af311cae45d26f0e"},
+    {file = "protobuf-6.33.6-cp39-cp39-win_amd64.whl", hash = "sha256:f443a394af5ed23672bc6c486be138628fbe5c651ccbc536873d7da23d1868cf"},
+    {file = "protobuf-6.33.6-py3-none-any.whl", hash = "sha256:77179e006c476e69bf8e8ce866640091ec42e1beb80b213c3900006ecfba6901"},
+    {file = "protobuf-6.33.6.tar.gz", hash = "sha256:a6768d25248312c297558af96a9f9c929e8c4cee0659cb07e780731095f38135"},
 ]
 
 [[package]]
@@ -1273,6 +1423,106 @@ files = [
 rich = ">=11.0.0"
 
 [[package]]
+name = "scipy"
+version = "1.18.1"
+description = "Fundamental algorithms for scientific computing in Python"
+optional = false
+python-versions = ">=3.12"
+groups = ["main"]
+files = [
+    {file = "scipy-1.18.1-cp312-cp312-macosx_10_15_x86_64.whl", hash = "sha256:457fd7a2a8edeb044ab6ffbc0aa03ff6cd18491356e5e0c834d76ce621b916d1"},
+    {file = "scipy-1.18.1-cp312-cp312-macosx_12_0_arm64.whl", hash = "sha256:e708533e8b2ae2497d65346538a7dcc92814410b25b81432eac66de0f2af8265"},
+    {file = "scipy-1.18.1-cp312-cp312-macosx_14_0_arm64.whl", hash = "sha256:7bbf207c4453ce1ad2e00b17313852b33310b83090c2311bdaf97f93c0380d12"},
+    {file = "scipy-1.18.1-cp312-cp312-macosx_14_0_x86_64.whl", hash = "sha256:78c0665edead396b1abb4897c41a5c1d9bf090c8a637a4c20a61678e0a264e66"},
+    {file = "scipy-1.18.1-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3c085faa2cfa879c5141df483f836f4d691045a078224a670fa570fa01612d89"},
+    {file = "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218"},
+    {file = "scipy-1.18.1-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:c35d74ce0e193ff740c2f2be2ac913ddc232fe6c1ff40b26cfecb9c670c63314"},
+    {file = "scipy-1.18.1-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:d2924a03db38dc2e848bca2fe9f077dafb891480b91a00a0963a8cf86dfc31c1"},
+    {file = "scipy-1.18.1-cp312-cp312-win_amd64.whl", hash = "sha256:5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2"},
+    {file = "scipy-1.18.1-cp312-cp312-win_arm64.whl", hash = "sha256:d65d448389b8436493abcf629cc94ad0cf32aecaf06e1acca1de53cc795f2f12"},
+    {file = "scipy-1.18.1-cp313-cp313-macosx_10_15_x86_64.whl", hash = "sha256:3ab3523da44749156e1f68b464dc56af11ae4cbc5c739a49d05f32b982eca9f3"},
+    {file = "scipy-1.18.1-cp313-cp313-macosx_12_0_arm64.whl", hash = "sha256:e6fb6a55cc0ba97b59a1f288fb86dc6fce8bdfc0fffcbfd015e3a954bf2a2d93"},
+    {file = "scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl", hash = "sha256:ea324d9dd34c38bfb9bec8ca4d1b407db97dbb74029f566b8e322b1b6fe56fe6"},
+    {file = "scipy-1.18.1-cp313-cp313-macosx_14_0_x86_64.whl", hash = "sha256:75b00eb8fb802090aa903f4ea1c7f5a584779f967361e68b7e98e531cc2d7174"},
+    {file = "scipy-1.18.1-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d416b16cccfd70fbf62400e84d0bb2f4e6af519a45557f1692c749b37f14b315"},
+    {file = "scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fdaf5ea890a6183d0565f51a61799d67081bd5b1cf03c5f4b3fd3732108625c9"},
+    {file = "scipy-1.18.1-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:c825cef2f49e46753726a7181a8e199804a912b29519ada542c6ebc654951899"},
+    {file = "scipy-1.18.1-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:e3b417bf8c2c7c16e8f58ad91db17783ec911ac16e7b50eb6eab6e809b4f5b07"},
+    {file = "scipy-1.18.1-cp313-cp313-win_amd64.whl", hash = "sha256:559ed65f60c1af5a03f3912605a1b5114f522c7c32fb23c3376ae8f03219fe28"},
+    {file = "scipy-1.18.1-cp313-cp313-win_arm64.whl", hash = "sha256:cd479fc04dd9401e3b4f49e76518768ef99c4f517a98c284eb091fd725719adf"},
+    {file = "scipy-1.18.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:83de5453a7799afc9048b4616bd085cef126e36412f0ea2f6370c36a2a3a51e7"},
+    {file = "scipy-1.18.1-cp314-cp314-macosx_12_0_arm64.whl", hash = "sha256:9554bcc6d715ee87a633a3cc8e7703c6628b100dd29cb8a2efc4c0533c7ff729"},
+    {file = "scipy-1.18.1-cp314-cp314-macosx_14_0_arm64.whl", hash = "sha256:011413b7426b75012840e35649e00fe0a2c3bae89fed433876e3a99251572efc"},
+    {file = "scipy-1.18.1-cp314-cp314-macosx_14_0_x86_64.whl", hash = "sha256:88f0e784020649f88ea48c9f5ddfa403bf9205820667c0914740b392035afb82"},
+    {file = "scipy-1.18.1-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2d3ab0e8c69a17dd3559eab8cbb88f258e285c94d572c2719033f90f83290c89"},
+    {file = "scipy-1.18.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad"},
+    {file = "scipy-1.18.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:911de823097db8b63f034299d12662db93344e6ffa0b881cbb57748974b70168"},
+    {file = "scipy-1.18.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:95298364e251be3e60249facbeeca03631d3bb7584f85879516ec55ac717b81f"},
+    {file = "scipy-1.18.1-cp314-cp314-win_amd64.whl", hash = "sha256:78a0d7c918e74a232394117160e7e3db503377572a45bcef8826e4ab8a35feba"},
+    {file = "scipy-1.18.1-cp314-cp314-win_arm64.whl", hash = "sha256:cbf38d043c1aa4ab306e1ada6ab6eddacc3322a20b7af1b30bc93254b366fe09"},
+    {file = "scipy-1.18.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:0fcb3c93519f27bb4f0c4b0f7802cdcaca7fcf93267b75edda2e9f4e8a55cbd7"},
+    {file = "scipy-1.18.1-cp314-cp314t-macosx_12_0_arm64.whl", hash = "sha256:ddef79fb382df40104a19bb7151b3b23e57c1778fcf857c71ceecd9bd264513f"},
+    {file = "scipy-1.18.1-cp314-cp314t-macosx_14_0_arm64.whl", hash = "sha256:0e82073ecc7acc6436fac4b31674109c7e1d3e596789767eda01258a8c9e8123"},
+    {file = "scipy-1.18.1-cp314-cp314t-macosx_14_0_x86_64.whl", hash = "sha256:8bcf3c1ba5d6456e2effd30fcbd3459b044d683fcdac79a2e6830f0bdf7de487"},
+    {file = "scipy-1.18.1-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:cfbf154f2ba187f2ed6cce2639efff7d105f1140573642c0161615b6d91d6a87"},
+    {file = "scipy-1.18.1-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a1d33a7836f7ddc1993427966a0823468ec41bcbdb1a9f9942d1d7e57f803ba3"},
+    {file = "scipy-1.18.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:7f4b8bc363b6d65ee2152bec57568e3c52639bb34c46057b09857a307ed5e21d"},
+    {file = "scipy-1.18.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:11c423f1049c5755ad4409af52a9ada1cff96fe9b50795d4af3619f292901239"},
+    {file = "scipy-1.18.1-cp314-cp314t-win_amd64.whl", hash = "sha256:c24acac1e18912761c4700239bbc1fd32f615af690f1584d49b35859be51324d"},
+    {file = "scipy-1.18.1-cp314-cp314t-win_arm64.whl", hash = "sha256:9f2897bf7737392ad0d5213ea7b6add72a4edf5679b3153106aeb88b6507b3b9"},
+    {file = "scipy-1.18.1-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:eb0dfcf4e28a99c12c999744a2ff67c9b06200e20401c7c88186e33552a46331"},
+    {file = "scipy-1.18.1-cp315-cp315-macosx_12_0_arm64.whl", hash = "sha256:30f464bee641fa8e282577c7dce027308403213c6ca8270bba73285c91024bc5"},
+    {file = "scipy-1.18.1-cp315-cp315-macosx_14_0_arm64.whl", hash = "sha256:1bca3b943fc2567ea49cd02c99abde49da4d5178ec46f624bd8255cda8755beb"},
+    {file = "scipy-1.18.1-cp315-cp315-macosx_14_0_x86_64.whl", hash = "sha256:c9d18a33309122074ea483dd92dd444189166b8b2ec429fe9ed5ac73c7a0aa23"},
+    {file = "scipy-1.18.1-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:82f201b4c878551d48558337aab270d3c6cca5507b8737c8d8a608d234cccde0"},
+    {file = "scipy-1.18.1-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0ac49ea97594532dd44b7136094d35f5440fa06e6d9c6384a74c01764df388c5"},
+    {file = "scipy-1.18.1-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:ceb30a00ce7c92d459819443d29ca486d882b83fb6738bdcbb2a1cce94ac5daa"},
+    {file = "scipy-1.18.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:f29633129f9fa7e88a3f0fca835de2d030bfc9643f7799e1a0c46cee24d38fc7"},
+    {file = "scipy-1.18.1-cp315-cp315-win_amd64.whl", hash = "sha256:92c14f5bdbfb6216315ce33e78080474082de8b3830122ba97809bfbe65f75c0"},
+    {file = "scipy-1.18.1-cp315-cp315-win_arm64.whl", hash = "sha256:e402cf31eb68f453dbb2d36fc6d722b33f24a55d68b2ae1d92fa6305ca71c298"},
+    {file = "scipy-1.18.1-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:2a0b02f9fc46f8520330c23d45e6560db7e3a0d927232139427637f98943e11d"},
+    {file = "scipy-1.18.1-cp315-cp315t-macosx_12_0_arm64.whl", hash = "sha256:1d73131e358976663dd969e1fb4ed1404b815cd977eaaedc3b3a133ba2d81c35"},
+    {file = "scipy-1.18.1-cp315-cp315t-macosx_14_0_arm64.whl", hash = "sha256:bff0b729edd992766136b34e39cc76bc2fad905aa58897ee72a9cd000a6d8443"},
+    {file = "scipy-1.18.1-cp315-cp315t-macosx_14_0_x86_64.whl", hash = "sha256:10ac20c69d880f77f375db44c22e3e6a644f9fefa291d4cd2fb9790a89fc99fd"},
+    {file = "scipy-1.18.1-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:33a834464fdabc0f26a45508df31b3cc5d028e04dbf6c5ed398541418e0a12fe"},
+    {file = "scipy-1.18.1-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:49023963c193dacee096301452f223ee24d86ec5807f8df93c0f7221d119e305"},
+    {file = "scipy-1.18.1-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:d84a09d0dad90ba6525d8ac1c2334b33e64bf3ccfe9e841f02feb867a22681e4"},
+    {file = "scipy-1.18.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:179ce34a8d0fe273d8883ba59e17e052247d08973dfcb743ca52bb1cce2d60b0"},
+    {file = "scipy-1.18.1-cp315-cp315t-win_amd64.whl", hash = "sha256:5632e3ae3d09197c446310cd5187de63e28448ce22f0f67b2b93d97503c0c230"},
+    {file = "scipy-1.18.1-cp315-cp315t-win_arm64.whl", hash = "sha256:eda632a7981f69730d6281f451db9c1c370993a2c0d7ddb43e2a809a2862b83a"},
+    {file = "scipy-1.18.1.tar.gz", hash = "sha256:52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"},
+]
+
+[package.dependencies]
+numpy = ">=2.0.0,<2.8"
+
+[package.extras]
+dev = ["click (<8.3.0)", "cython-lint (>=0.12.2)", "mypy (==1.19.1)", "pycodestyle", "pyrefly (==0.63.0)", "ruff (>=0.12.0)", "spin", "types-psutil", "typing_extensions"]
+doc = ["intersphinx_registry", "jupyterlite-pyodide-kernel", "jupyterlite-sphinx (>=0.19.1)", "jupytext", "linkify-it-py", "matplotlib (>=3.5)", "myst-nb (>=1.2.0)", "numpydoc", "pooch", "pydata-sphinx-theme (>=0.15.2)", "sphinx (>=5.0.0,<8.2.0)", "sphinx-copybutton", "sphinx-design (>=0.4.0)", "tabulate"]
+test = ["Cython", "array-api-strict (>=2.3.1)", "asv", "gmpy2", "hypothesis (>=6.30)", "meson", "mpmath", "ninja ; sys_platform != \"emscripten\"", "pooch", "pytest (>=8.0.0)", "pytest-cov", "pytest-timeout", "pytest-xdist", "scikit-umfpack", "scipy-doctest (>=2.0.0)", "threadpoolctl"]
+
+[[package]]
+name = "setuptools"
+version = "84.2.1"
+description = "Most extensible Python build backend with support for C/C++ extension modules"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+files = [
+    {file = "setuptools-84.2.1-py3-none-any.whl", hash = "sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"},
+    {file = "setuptools-84.2.1.tar.gz", hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"},
+]
+
+[package.extras]
+check = ["pytest-checkdocs (>=2.14)", "pytest-ruff (>=0.2.1) ; sys_platform != \"cygwin\"", "ruff (>=0.13.0) ; sys_platform != \"cygwin\""]
+core = ["importlib_metadata (>=6) ; python_version < \"3.10\"", "jaraco.functools (>=4)", "jaraco.text (>=3.7)", "more_itertools", "more_itertools (>=8.8)", "packaging (>=26.3)", "tomli (>=2.0.1) ; python_version < \"3.11\"", "wheel (>=0.43.0)"]
+cover = ["pytest-cov"]
+doc = ["furo", "jaraco.packaging (>=9.3)", "jaraco.tidelift (>=1.4)", "pygments-github-lexers (==0.0.5)", "pyproject-hooks (!=1.1)", "rst.linker (>=1.9)", "sphinx (>=3.5)", "sphinx-favicon", "sphinx-inline-tabs", "sphinx-lint", "sphinx-notfound-page (>=1,<2)", "sphinx-reredirects", "sphinxcontrib-towncrier", "towncrier (<24.7)"]
+enabler = ["pytest-enabler (>=3.4)"]
+test = ["build[virtualenv] (>=1.0.3)", "filelock (>=3.4.0)", "ini2toml[lite] (>=0.14)", "jaraco.develop (>=7.21) ; python_version >= \"3.9\" and sys_platform != \"cygwin\"", "jaraco.envs (>=2.2)", "jaraco.path (>=3.7.2)", "jaraco.test (>=5.5)", "packaging (>=26.3)", "pip (>=19.1)", "pyproject-hooks (!=1.1)", "pytest (>=6,!=8.1.*)", "pytest-home (>=0.5)", "pytest-perf ; sys_platform != \"cygwin\"", "pytest-subprocess", "pytest-timeout", "pytest-xdist (>=3)", "tomli-w (>=1.0.0)", "virtualenv (>=13.0.0)", "wheel (>=0.44.0)"]
+type = ["importlib_metadata (>=7.0.2) ; python_version < \"3.10\"", "jaraco.develop (>=7.21) ; sys_platform != \"cygwin\"", "mypy (==1.18.*)", "pytest-mypy (>=1.0.1) ; platform_python_implementation != \"PyPy\""]
+
+[[package]]
 name = "six"
 version = "1.17.0"
 description = "Python 2 and 3 compatibility utilities"
@@ -1304,6 +1554,18 @@ doc = ["furo", "sphinx"]
 test = ["pytest", "ruff"]
 
 [[package]]
+name = "typing-extensions"
+version = "4.16.0"
+description = "Backported and Experimental Type Hints for Python 3.9+"
+optional = false
+python-versions = ">=3.9"
+groups = ["dev"]
+files = [
+    {file = "typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"},
+    {file = "typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5"},
+]
+
+[[package]]
 name = "webencodings"
 version = "0.6.1"
 description = "Character encoding aliases for legacy web content"
@@ -1322,4 +1584,4 @@ test = ["pytest", "ruff"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "2b5bc565ef37d162caa3478d2413505daada5961a9bca961fc5461dd0ec3b159"
+content-hash = "841b54b753adcbac2d8377c017f835f001a8cd49e52608ef72471f5069a74a3f"

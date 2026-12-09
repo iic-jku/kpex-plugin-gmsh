@@ -6,6 +6,8 @@ gmsh volume meshes of [KPEX](https://github.com/iic-jku/kpex) PEX25D scenes, for
 
 ## Usage
 
+This version (`0.4.0`) requires `kpex >= 0.15.0`.
+
 ```bash
 pip install kpex-plugin-gmsh
 pex25d export cell.pex25d --to gmsh --out_dir mesh
@@ -43,13 +45,29 @@ Pass them with `pex25d export --option NAME=VALUE` or `options={...}` in Python.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `field_margin_um` | 8.0 | How far the domain reaches beyond the geometry, sideways and above the stack; ignored when the scene has a domain |
+| `field_margin_um` | 8.0 | Physical stack truncation beyond the geometry, sideways and above the stack; ignored when the scene specifies its extent |
+| `exterior_padding_um` | 0.0 | Background material added on all six sides of the fixed physical stack window |
 | `mesh_size_edge_um` | thinnest conductor layer | Element size at conductor edges, where the field concentrates; elements grow away from them |
 | `mesh_size_max_um` | 20 × edge size | Largest element |
 | `mesh_size_min_um` | gmsh | Smallest element |
 | `verbose` | `False` | Show gmsh's output |
 
-`mesh.json` records the sizes used.
+`mesh.json` records the mesh sizes used. `MeshResult.domain` records the physical
+stack window and numerical box as a typed `ElectrostaticDomain`, in exact scene
+grid coordinates. A positive `exterior_padding_um` rounds upward to that grid.
+
+`DOMAIN_MARGIN` and `DOMAIN_BOX` determine where the finite substrate and process
+dielectrics end. Exterior padding leaves those material boundaries unchanged and
+fills the additional volume with the scene's background permittivity. It also
+adds space below the substrate. Zero padding retains the original mesh domain.
+
+```bash
+pex25d export scene.pex25d --to gmsh --out_dir mesh-output \
+  --option exterior_padding_um=16
+```
+
+Moving the numerical boundary does not extend the physical substrate or dielectric
+slabs. These are separate convergence studies and must not be interchanged.
 
 How the default edge size does on the ihp-sg13g2 test design `overlap_plates_100um_x_100um_m1_m2` (LOWER–UPPER, Elmer):
 
