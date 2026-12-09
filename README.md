@@ -6,6 +6,8 @@ gmsh volume meshes of [KPEX](https://github.com/iic-jku/kpex) PEX25D scenes, for
 
 ## Usage
 
+This version (`0.4.0`) requires `kpex >= 0.15.0`.
+
 ```bash
 pip install kpex-plugin-gmsh
 pex25d export cell.pex25d --to gmsh --out_dir mesh

@@ -55,6 +55,11 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ['3.12']
 
+    defaults:
+      run:
+        shell: bash
+        working-directory: kpex-plugin-gmsh
+
     env:
       KPEX_KLAYOUT_EXE: /nonexistent
       OMP_NUM_THREADS: '2'
@@ -62,6 +67,17 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        path: kpex-plugin-gmsh
+
+    # Coordinated development checkouts match the source entries in poetry.lock.
+    # Replace the source lock entries with index packages before release.
+    - name: Checkout matching core domain contract
+      uses: actions/checkout@v7
+      with:
+        repository: iic-jku/kpex
+        ref: 25f2eca904cbe04c93cc5bcb62376d41382d9523
+        path: kpex
 
     - name: "[🐍] Setup python ${{ matrix.python-version }}"
       uses: actions/setup-python@v7
@@ -90,29 +106,21 @@ jobs:
         sudo apt-get update
         sudo apt-get install --yes libgl1 libglu1-mesa libgomp1 libxcursor1 libxft2 libxinerama1 libxrender1
 
-    - name: "[🐍] Install"
+    - name: Prepare core protobuf and technology data
+      run: |
+        python -m pip install 'grpcio-tools>=1.81,<1.82'
+        (
+          cd ../kpex
+          python scripts/build/generate_protobuf.py
+          python scripts/gen_tech_pb kpex_protobuf
+        )
+
+    - name: Install locked coordinated dependencies
       run: |
         poetry check --lock
         poetry install --no-interaction
-
-    # Use the reviewed domain contract until its first core release is available.
-    # Advance the declared dependency floor and lock before publishing this plugin.
-    - name: Install matching core domain contract
-      run: |
-        python_exe="$(poetry env info --executable | tr -d '\r')"
-        "$python_exe" --version
-        "$python_exe" -m pip install grpcio-tools==1.81.0
-        git init .ci-core
-        git -C .ci-core remote add origin https://github.com/iic-jku/kpex.git
-        git -C .ci-core fetch --depth 1 origin 53763483193c71df8398dc22759e40e6d0f7946a
-        git -C .ci-core checkout --detach FETCH_HEAD
-        (
-          cd .ci-core
-          "$python_exe" scripts/build/generate_protobuf.py
-          "$python_exe" scripts/gen_tech_pb kpex_protobuf
-        )
-        "$python_exe" -m pip install --no-deps --force-reinstall ./.ci-core
-        "$python_exe" -c "from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain"
+        poetry run python -m pip check
+        poetry run python -c "from kpex.plugin_api.v1.electrostatic_domain import domain_geometry"
 
     - name: "[🐍] Run tests"
       run: poetry run pytest --color no -rA
@@ -122,8 +130,25 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        shell: bash
+        working-directory: kpex-plugin-gmsh
+
     steps:
     - uses: actions/checkout@v7
+      with:
+        path: kpex-plugin-gmsh
+
+    # Coordinated development checkouts match the source entries in poetry.lock.
+    # Replace the source lock entries with index packages before release.
+    - name: Checkout matching core domain contract
+      uses: actions/checkout@v7
+      with:
+        repository: iic-jku/kpex
+        ref: 25f2eca904cbe04c93cc5bcb62376d41382d9523
+        path: kpex
+
 
     - name: "[🐍] Setup python"
       uses: actions/setup-python@v7
@@ -148,7 +173,7 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: python-dist
-        path: dist
+        path: kpex-plugin-gmsh/dist
         retention-days: 7
         if-no-files-found: error
 
