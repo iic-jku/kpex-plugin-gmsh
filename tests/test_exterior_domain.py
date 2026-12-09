@@ -27,19 +27,22 @@
 from __future__ import annotations
 
 from itertools import combinations
-import math
+from pathlib import Path
+
+import gmsh
 from typing import Any
 
 import klayout.db as kdb
 import pytest
 
 from kpex.plugin_api.v1 import ExportError
-from kpex_protobuf.kpex.pex25d.pex25d_units_pb2 import Units
 from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene
-from klayout_pex_plugins.gmsh.domain import domain_geometry, padding_grid_units, validate_domain_geometry
+from kpex.plugin_api.v1.electrostatic_domain import validate_domain_geometry
 from klayout_pex_plugins.gmsh.options import GmshMeshOptions
 from klayout_pex_plugins.gmsh.solids import scene_solids
 from .test_solids import body_at
+from .test_exporter import meshed_volumes, physical_groups
+from klayout_pex_plugins.gmsh import write_mesh
 
 
 @pytest.mark.parametrize('padding, grid', [(0, 0), (.0005, 1), (.001, 1), (.001000001, 2), (.5, 500)])
@@ -88,26 +91,6 @@ def test_invalid_exporter_padding_is_rejected(bad: Any):
         GmshMeshOptions(exterior_padding_um=bad)
 
 
-@pytest.mark.parametrize('unit, numerator, denominator', [
-    (Units.LENGTH_UNIT_UM, 1, 1000), (Units.LENGTH_UNIT_NM, 1, 1), (Units.LENGTH_UNIT_M, 1, 10**9),
-])
-def test_padding_units_and_binary_roundoff(unit: int, numerator: int, denominator: int):
-    units = Units(length=unit, grid_numerator=numerator, grid_denominator=denominator)
-    assert padding_grid_units(.1, units) == 100
-    assert padding_grid_units(math.nextafter(.1, math.inf), units) == 101
-
-
-def test_domain_receipt_rejects_changed_extent_and_overflow(two_nets: PEX25DScene):
-    domain = domain_geometry(two_nets.units, (-2000, -2000, -400), (5000, 4000, 3400), .5, 2.94)
-    domain.numerical_extent.upper_right.x += 1
-    with pytest.raises(ExportError, match='Numerical extent'):
-        validate_domain_geometry(domain, .5)
-    with pytest.raises(ExportError, match='64-bit'):
-        domain_geometry(two_nets.units, (0, 0, 0), (2**63-1, 1, 1), .001, 2.94)
-    with pytest.raises(ExportError, match='64-bit'):
-        padding_grid_units(1e100, two_nets.units)
-
-
 def test_padding_rejects_native_coordinate_overflow_before_box_creation(two_nets: PEX25DScene):
     from unittest.mock import patch
     from klayout_pex_plugins.gmsh.solids import _SolidsBuilder
@@ -120,3 +103,39 @@ def test_padding_rejects_native_coordinate_overflow_before_box_creation(two_nets
             scene_solids(two_nets, 8, exterior_padding_um=2147483.647)
         # Only the original physical field is constructed, never the padded box.
         assert box.call_count == 1
+
+
+def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal(two_nets: PEX25DScene,
+                                                                               tmp_path: Path):
+    # One small mesh pair exercises the real boundary classifier used in CI.
+    # Prism-only checks cannot detect a lost substrate side or bottom terminal.
+    plain = write_mesh(two_nets, GmshMeshOptions(mesh_size_edge_um=.5, mesh_size_max_um=2),
+                       str(tmp_path / 'plain'))
+    padded = write_mesh(two_nets, GmshMeshOptions(mesh_size_edge_um=.5, mesh_size_max_um=2,
+                                               exterior_padding_um=.5), str(tmp_path / 'padded'))
+    assert set(physical_groups(plain.msh_path)) == set(physical_groups(padded.msh_path))
+    before, after = meshed_volumes(plain.msh_path), meshed_volumes(padded.msh_path)
+    for name in before:
+        if name != two_nets.background.name:
+            assert after[name] == pytest.approx(before[name], rel=1e-9, abs=0)
+    # Physical bounds: [-2,-2,-.4]..[5,4,3.4] µm. Padding grows every face by .5 µm.
+    extra_background = 8 * 7 * 4.8 - 7 * 6 * 3.8
+    assert after[two_nets.background.name] - before[two_nets.background.name] == pytest.approx(
+        extra_background, rel=1e-9, abs=0)
+    substrate = next(group for group in padded.terminals if group.name == 'subs')
+    gmsh.initialize(readConfigFiles=False)
+    try:
+        gmsh.option.setNumber('General.Terminal', 0)
+        gmsh.open(padded.msh_path)
+        assert gmsh.model.getBoundingBox(-1, -1) == pytest.approx((-2.5, -2.5, -.9, 5.5, 4.5, 3.9),
+                                                               rel=0, abs=1e-6)
+        faces = gmsh.model.getEntitiesForPhysicalGroup(2, substrate.tag)
+        assert len(faces) == 6
+        # All six substrate faces must belong to this terminal, including the
+        # side and bottom faces exposed by background padding.
+        boxes = [gmsh.model.getBoundingBox(2, int(face)) for face in faces]
+        for axis, lower, upper in ((0, -2, 5), (1, -2, 4), (2, -.4, 0)):
+            for value in (lower, upper):
+                assert any(abs(box[axis] - value) < 1e-6 and abs(box[axis+3] - value) < 1e-6 for box in boxes)
+    finally:
+        gmsh.finalize()

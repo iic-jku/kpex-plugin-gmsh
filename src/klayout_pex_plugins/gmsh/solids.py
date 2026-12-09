@@ -51,7 +51,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 import klayout.db as kdb
 
 from kpex import pex25d
-from .domain import domain_geometry, grid_um, padding_grid_units
+from kpex.plugin_api.v1.electrostatic_domain import domain_geometry, grid_um, padding_grid_units
 from kpex.plugin_api.v1 import (
     ExportError, GroundGeometryError, check_native_ground_coordinate, retained_ground_region,
     conductor_body, ground_body, solver_body_names, region_of,
@@ -125,6 +125,8 @@ def scene_solids(scene: PEX25DScene, field_margin_um: float, *,
 
 
 def _with_exterior(solids: SceneSolids, padding_um: float) -> SceneSolids:
+    if padding_um == 0:
+        return solids
     physical = solids.domain.physical_stack_extent
     domain = domain_geometry(solids.domain.units,
         (physical.lower_left.x, physical.lower_left.y, physical.lower_left.z),
