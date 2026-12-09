@@ -108,16 +108,17 @@ jobs:
 
     - name: Prepare core protobuf and technology data
       run: |
-        python -m pip install 'grpcio-tools>=1.81,<1.82'
+        poetry check --lock
+        poetry install --no-interaction --no-root --no-directory
+        python_exe="$(poetry env info --executable | tr -d '\r')"
         (
           cd ../kpex
-          python scripts/build/generate_protobuf.py
-          python scripts/gen_tech_pb kpex_protobuf
+          "$python_exe" scripts/build/generate_protobuf.py
+          "$python_exe" scripts/gen_tech_pb kpex_protobuf
         )
 
     - name: Install locked coordinated dependencies
       run: |
-        poetry check --lock
         poetry install --no-interaction
         poetry run python -m pip check
         poetry run python -c "from kpex.plugin_api.v1.electrostatic_domain import domain_geometry"

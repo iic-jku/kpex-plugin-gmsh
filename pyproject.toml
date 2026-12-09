@@ -39,6 +39,7 @@ kpex = {path = "../kpex", develop = false}
 pytest = "^9.0"
 allure-pytest = ">=2.13.5"
 coverage = ">=7.6.8"
+grpcio-tools = ">=1.81,<1.82"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
