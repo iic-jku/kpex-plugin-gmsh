@@ -133,6 +133,8 @@ class MeshResult:
     """Typed receipt of physical stack and numerical extents used by the mesh."""
 
     node_count: int = 0
+    """Number of nodes written to the MSH file."""
+
     tetrahedron_count: int = 0
     terminal_faces: List[int] = field(default_factory=list, repr=False)
     """The model's faces of all terminals, for refining the mesh near conductors."""
@@ -178,6 +180,7 @@ def write_mesh(scene: PEX25DScene,
         _generate(gmsh, settings, solids, result)
         gmsh.write(result.msh_path)
 
+    result.node_count = _written_node_count(result.msh_path)
     with open(result.groups_path, 'w', encoding='utf-8') as file:
         json.dump(_groups_document(result), file, indent=2)
         file.write('\n')
@@ -187,6 +190,19 @@ def write_mesh(scene: PEX25DScene,
          f"terminal(s): {result.node_count} nodes, {result.tetrahedron_count} tetrahedra, "
          f"{result.mesh_size_edge_um} µm at conductor edges, up to {result.mesh_size_max_um} µm")
     return result
+
+
+def _written_node_count(msh_path: str) -> int:
+    # With Mesh.SaveAll off, Gmsh can omit nodes returned by getNodes().
+    # Read the MSH 2.2 header without loading the coordinates or connectivity.
+    try:
+        with open(msh_path, 'rb') as mesh:
+            for line in mesh:
+                if line.strip() in (b'$Nodes', b'$ParametricNodes'):
+                    return int(mesh.readline())
+    except (OSError, ValueError) as exc:
+        raise ExportError(f"Cannot read node count from Gmsh mesh '{msh_path}': {exc}") from exc
+    raise ExportError(f"Missing node section in Gmsh mesh '{msh_path}'")
 
 
 @contextlib.contextmanager
@@ -365,7 +381,6 @@ def _generate(gmsh: Any, settings: GmshMeshOptions, solids: SceneSolids, result:
         gmsh.option.setNumber('Mesh.MeshSizeMax', max_size)
     gmsh.model.mesh.generate(3)
 
-    result.node_count = len(gmsh.model.mesh.getNodes()[0])
     element_types, element_tags, _ = gmsh.model.mesh.getElements(3)
     result.tetrahedron_count = sum(len(tags) for element_type, tags
                                    in zip(element_types, element_tags) if element_type == 4)
