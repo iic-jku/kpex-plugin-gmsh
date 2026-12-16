@@ -35,6 +35,7 @@ import pytest
 
 from kpex import pex25d
 from kpex.pex25d.pex25d_cli import Pex25DCLI
+from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene
 from klayout_pex_plugins.gmsh import GmshMeshOptions, write_mesh
 from klayout_pex_plugins.gmsh.solids import BodyKind, scene_solids
 
@@ -112,6 +113,23 @@ def test_finer_edges_mean_more_elements(two_nets, tmp_path: Path):
     coarse = write_mesh(two_nets, GmshMeshOptions(), str(tmp_path / 'coarse'))
     fine = write_mesh(two_nets, GmshMeshOptions(mesh_size_edge_um=0.1), str(tmp_path / 'fine'))
     assert fine.tetrahedron_count > 2 * coarse.tetrahedron_count
+
+
+def test_node_count_excludes_unexported_nodes(two_nets: PEX25DScene, tmp_path: Path,
+                                              monkeypatch: pytest.MonkeyPatch):
+    # An isolated point makes an unused node deterministic across mesher versions.
+    generate = gmsh.model.mesh.generate
+
+    def generate_with_point(dim: int):
+        gmsh.model.occ.addPoint(10, 10, 10)
+        gmsh.model.occ.synchronize()
+        generate(dim)
+
+    monkeypatch.setattr(gmsh.model.mesh, 'generate', generate_with_point)
+    result = write_mesh(two_nets, GmshMeshOptions(**COARSE), str(tmp_path))
+    lines = Path(result.msh_path).read_text(encoding='utf-8').splitlines()
+    node_records = lines[lines.index('$Nodes') + 2:lines.index('$EndNodes')]
+    assert result.node_count == len(node_records)
 
 
 def test_mesh_has_dielectric_volumes_and_terminal_surfaces(two_nets, tmp_path: Path):
