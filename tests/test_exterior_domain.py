@@ -139,3 +139,65 @@ def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal
                 assert any(abs(box[axis] - value) < 1e-6 and abs(box[axis+3] - value) < 1e-6 for box in boxes)
     finally:
         gmsh.finalize()
+
+
+def pcb_scene() -> PEX25DScene:
+    from kpex import pex25d
+    return pex25d.resolve(pex25d.read_text(b"""PEX25D 1.0 REQUIRES CAPABILITIES FINITE_REFERENCE,DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
+UNITS LENGTH um GRID 0.1
+ELECTRICAL_REFERENCE NET GND EXTERIOR GROUNDED LL -2 -1 -4 UR 9 10 5
+DIELECTRIC_BACKGROUND air PERMITTIVITY 1
+DIELECTRIC_SLAB core PERMITTIVITY 4.5 Z_OFFSETS -1 1 OUTER 0 0 6 0 6 6 0 6 HOLE 2 2 2 4 4 4 4 2
+DIELECTRIC_SLAB mask PERMITTIVITY 3.8 Z_OFFSETS 2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2
+METAL top Z_OFFSETS 1 2
+METAL bottom Z_OFFSETS -2 -1
+CONDUCTOR A SIG
+CONDUCTOR B GND
+BOX CONDUCTOR A LAYER top LL 0 0 UR 2 6
+BOX CONDUCTOR B LAYER bottom LL 0 0 UR 6 2
+DOMAIN_BOX LL 0 0 -3 UR 6 6 3
+"""), strict=True)
+
+
+def test_pcb_mesh_preserves_finite_copper_mask_window_bore_and_lower_air(tmp_path: Path):
+    # The physical stack is offset inside the enclosure. Extending the core to
+    # a wall or dropping the lower air would change the native mesh volumes.
+    scene = pcb_scene()
+    before = scene.SerializeToString(deterministic=True)
+    solids = scene_solids(scene, 8)
+    for position, expected in [((1, 1, 0), 'core'), ((3, 3, 0), 'air'),
+                               ((1, 3, 2.2), 'air'), ((1, 1, 2.2), 'mask'),
+                               ((1, 3, 1.5), 'SIG'), ((1, 1, -1.5), 'GND'),
+                               ((1, 1, -3.5), 'air'), ((7, 1, 0), 'air')]:
+        assert body_at(solids, *position) == expected
+    mesh = write_mesh(scene, GmshMeshOptions(mesh_size_edge_um=.5, mesh_size_max_um=2), str(tmp_path))
+    assert mesh.domain.physical_stack_extent == scene.domain.box
+    assert mesh.domain.numerical_extent == scene.electrical_reference.box
+    assert [group.name for group in mesh.terminals] == ['SIG', 'GND']
+    assert mesh.outer_boundary is not None
+    assert meshed_volumes(mesh.msh_path) == pytest.approx({
+        'core': (36-4)*2, 'mask': (12-2)*.5, 'air': 11*11*9 - 2*12 - 64 - 5}, rel=1e-9, abs=0)
+    assert scene.SerializeToString(deterministic=True) == before
+
+
+@pytest.mark.parametrize('invalid', ['open', 'padding', 'contact', 'absent_net', 'flush_mask'])
+def test_finite_mesh_rejects_mismatched_exterior_before_output(tmp_path: Path, invalid: str):
+    scene = pcb_scene()
+    reference = scene.electrical_reference
+    if invalid == 'open':
+        reference.exterior = reference.OPEN
+        reference.ClearField('box')
+    elif invalid == 'flush_mask':
+        # The top of the mask projects beyond the foil. Air clearance must
+        # include this material even when the physical window is flush.
+        scene.domain.box.upper_right.z = reference.box.upper_right.z = 25
+    elif invalid == 'absent_net':
+        reference.net = 'missing'
+    elif invalid == 'contact':
+        reference.box.lower_left.x = 0
+    settings = GmshMeshOptions(exterior_padding_um=.5 if invalid == 'padding' else 0)
+    with pytest.raises(ExportError, match={'padding': 'padding', 'contact': 'touches',
+                                            'open': 'OPEN', 'absent_net': 'missing',
+                                            'flush_mask': 'clearance'}[invalid]):
+        write_mesh(scene, settings, str(tmp_path/'invalid'))
+    assert not (tmp_path/'invalid').exists()

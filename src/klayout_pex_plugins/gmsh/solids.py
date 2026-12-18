@@ -55,9 +55,11 @@ from kpex.plugin_api.v1.electrostatic_domain import domain_geometry, grid_um, pa
 from kpex.plugin_api.v1 import (
     ExportError, GroundGeometryError, check_native_ground_coordinate, retained_ground_region,
     conductor_body, ground_body, solver_body_names, region_of,
+    scene_solids as physical_solids, SolidKind,
 )
 
 if TYPE_CHECKING:
+    from kpex_protobuf.kpex.pex25d.pex25d_geometry_pb2 import Box3D
     from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene, ResolvedDielectric
     from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain
 
@@ -118,22 +120,37 @@ def scene_solids(scene: PEX25DScene, field_margin_um: float, *,
     """Split the fixed physical stack, then surround it with background only."""
     padding_grid_units(exterior_padding_um, scene.units)
     try:
+        enclosure = None
+        if hasattr(scene, 'electrical_reference') and scene.HasField('electrical_reference'):
+            # Callers of the public mesh helper can bypass exporter dispatch.
+            report = pex25d.validate(scene)
+            if report.num_errors:
+                raise ExportError('Invalid finite-reference scene: ' +
+                                  ', '.join(d.message for d in report.diagnostics))
+            ref = scene.electrical_reference
+            if ref.exterior != ref.GROUNDED or not ref.HasField('box'):
+                raise ExportError('A finite mesh needs a GROUNDED enclosure. OPEN has no finite boundary')
+            if not scene.domain.HasField('box'):
+                raise ExportError('Supply DOMAIN_BOX or DOMAIN_MARGIN for a finite reference mesh')
+            if exterior_padding_um:
+                raise ExportError('An explicit enclosure cannot be combined with exterior padding')
+            enclosure = ref.box
         solids = _SolidsBuilder(scene, field_margin_um).build()
-        return _with_exterior(solids, exterior_padding_um)
+        return _with_exterior(solids, exterior_padding_um, enclosure)
     except GroundGeometryError as exc:
         raise ExportError(f"Gmsh ground geometry cannot be represented: {exc}") from exc
 
 
-def _with_exterior(solids: SceneSolids, padding_um: float) -> SceneSolids:
-    if padding_um == 0:
+def _with_exterior(solids: SceneSolids, padding_um: float, enclosure: Optional[Box3D]) -> SceneSolids:
+    if padding_um == 0 and enclosure is None:
         return solids
     physical = solids.domain.physical_stack_extent
     domain = domain_geometry(solids.domain.units,
         (physical.lower_left.x, physical.lower_left.y, physical.lower_left.z),
         (physical.upper_right.x, physical.upper_right.y, physical.upper_right.z),
-        padding_um, solids.domain.background_relative_permittivity)
-    padding = domain.exterior_padding_grid
-    if padding == 0:
+        padding_um, solids.domain.background_relative_permittivity,
+        **({'enclosure': enclosure} if enclosure is not None else {}))
+    if domain.numerical_extent == physical:
         return solids
     box = domain.numerical_extent
     for coordinate in (box.lower_left.x, box.lower_left.y, box.lower_left.z,
@@ -143,9 +160,11 @@ def _with_exterior(solids: SceneSolids, padding_um: float) -> SceneSolids:
     background = solids.bodies[-1]
     # Keep every original prism unchanged. The annulus and two end slabs are
     # disjoint from the fixed window and from one another.
-    extra = [Prism(background, kdb.Region(outer) - kdb.Region(solids.field), solids.zlow, solids.zhigh),
-             Prism(background, kdb.Region(outer), box.lower_left.z, solids.zlow),
-             Prism(background, kdb.Region(outer), solids.zhigh, box.upper_right.z)]
+    extra = [Prism(background, region, low, high) for region, low, high in (
+        (kdb.Region(outer) - kdb.Region(solids.field), solids.zlow, solids.zhigh),
+        (kdb.Region(outer), box.lower_left.z, solids.zlow),
+        (kdb.Region(outer), solids.zhigh, box.upper_right.z))
+        if low < high and not region.is_empty()]
     return replace(solids, field=outer, zlow=box.lower_left.z, zhigh=box.upper_right.z,
                    domain=domain, prisms=[*solids.prisms, *extra])
 
@@ -158,13 +177,33 @@ class _SolidsBuilder:
 
         self.layers = {layer.name: layer for layer in scene.layers}
         self.dielectrics = {d.name: d for d in scene.dielectrics}
-        self.field = self._field_box()
         self.body_names = solver_body_names(scene)
-        self.ground_region = (retained_ground_region(scene.ground_plane, self.field_region)
-                              if scene.HasField('ground_plane') else None)
-        if self.ground_region is not None and self.ground_region.is_empty():
-            raise ExportError("Ground cutouts remove the complete reference body inside the export field")
         self._solids: Dict[str, List[Claim]] = {}
+        self._bodies: Optional[Dict[str, List[Claim]]] = None
+        # A finite slab can have several islands and drilled openings. Use
+        # KPEX's material footprints and enclosure checks before subtracting
+        # copper, so that panel and volume exports see the same material.
+        self.finite_reference = hasattr(scene, 'electrical_reference') and scene.HasField('electrical_reference')
+        if self.finite_reference or any(hasattr(d, 'footprint') and
+                                        d.kind == pex25d.proto.dielectric.DIELECTRIC_KIND_SLAB
+                                        for d in scene.dielectrics):
+            physical = physical_solids(scene, field_margin_um=field_margin_um)
+            self._bodies = {}
+            self.field = physical.field
+            for solid in physical.solids:
+                claims = [(p.region, p.zlow, p.zhigh) for p in solid.prisms]
+                if solid.kind == SolidKind.DIELECTRIC:
+                    self._solids[solid.name] = claims
+                elif solid.kind in (SolidKind.CONDUCTOR, SolidKind.GROUND_PLANE):
+                    self._bodies.setdefault(self.body_names[solid.body], []).extend(claims)
+                else:
+                    raise NotImplementedError(f'Gmsh solid conversion for {solid.kind!r}')
+        else:
+            self.field = self._field_box()
+            self.ground_region = (retained_ground_region(scene.ground_plane, self.field_region)
+                                  if scene.HasField('ground_plane') else None)
+            if self.ground_region is not None and self.ground_region.is_empty():
+                raise ExportError("Ground cutouts remove the complete reference body inside the export field")
 
     # ---------------------------------------------------------------- field
 
@@ -225,6 +264,8 @@ class _SolidsBuilder:
         return solids
 
     def _conductor_claims(self) -> List[Tuple[Body, List[Claim]]]:
+        if self._bodies is not None:
+            return [(Body(name, BodyKind.CONDUCTOR), claims) for name, claims in self._bodies.items()]
         by_name: Dict[str, List[Claim]] = {}
         if self.scene.HasField('ground_plane'):
             plane = self.scene.ground_plane
@@ -255,6 +296,10 @@ class _SolidsBuilder:
         zlow, zhigh = min(zs), max(zs)
         domain = self.scene.domain
         if self.scene.HasField('domain') and domain.origin != domain.ORIGIN_UNSPECIFIED:
+            if self.finite_reference:
+                if domain.box.lower_left.z > zlow or domain.box.upper_right.z < zhigh:
+                    raise ExportError('Physical domain clips the finite stack')
+                return domain.box.lower_left.z, domain.box.upper_right.z
             return zlow, max(zhigh, domain.box.upper_right.z)
         return zlow, zhigh + self.field_margin
 

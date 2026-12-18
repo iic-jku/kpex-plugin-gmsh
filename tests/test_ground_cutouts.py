@@ -145,7 +145,9 @@ def test_public_export_mesh_has_cutout_volume_and_distinct_terminal_groups(
 def test_capabilities_are_available_without_constructing_exporter():
     with patch.object(GmshSceneExporter, '__init__', side_effect=AssertionError('constructed')):
         assert GmshSceneExporter.supported_capabilities() == frozenset({
-            SceneCapability.GROUND_CUTOUTS, SceneCapability.ELECTRICAL_IDENTITY})
+            SceneCapability.GROUND_CUTOUTS, SceneCapability.ELECTRICAL_IDENTITY,
+            SceneCapability.FINITE_REFERENCE, SceneCapability.DIELECTRIC_SLABS,
+            SceneCapability.DIELECTRIC_SLAB_FOOTPRINTS})
 
 
 @pytest.mark.parametrize('direct', [False, True])
