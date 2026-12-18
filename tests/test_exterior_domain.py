@@ -30,11 +30,12 @@ from itertools import combinations
 from pathlib import Path
 
 import gmsh
-from typing import Any
+from typing import Any, Optional
 
 import klayout.db as kdb
 import pytest
 
+from kpex import pex25d
 from kpex.plugin_api.v1 import ExportError
 from kpex_protobuf.kpex.pex25d.pex25d_scene_pb2 import PEX25DScene
 from kpex.plugin_api.v1.electrostatic_domain import validate_domain_geometry
@@ -141,22 +142,79 @@ def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal
         gmsh.finalize()
 
 
-def pcb_scene() -> PEX25DScene:
-    from kpex import pex25d
-    return pex25d.resolve(pex25d.read_text(b"""PEX25D 1.0 REQUIRES CAPABILITIES FINITE_REFERENCE,DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
+def pcb_scene(*, left_y: Optional[float] = None) -> PEX25DScene:
+    if left_y is None:
+        mask = '2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2'
+        trace = 'BOX CONDUCTOR A LAYER top LL 0 0 UR 2 6'
+    else:
+        mask = '1 2.5 OUTER 0 0 2 0 2 6 0 6'
+        trace = f'POLYGON CONDUCTOR A LAYER top OUTER 0 0 6 0 6 6 0 {left_y}'
+    source = f"""PEX25D 1.0 REQUIRES CAPABILITIES FINITE_REFERENCE,DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
 UNITS LENGTH um GRID 0.1
 ELECTRICAL_REFERENCE NET GND EXTERIOR GROUNDED LL -2 -1 -4 UR 9 10 5
 DIELECTRIC_BACKGROUND air PERMITTIVITY 1
 DIELECTRIC_SLAB core PERMITTIVITY 4.5 Z_OFFSETS -1 1 OUTER 0 0 6 0 6 6 0 6 HOLE 2 2 2 4 4 4 4 2
-DIELECTRIC_SLAB mask PERMITTIVITY 3.8 Z_OFFSETS 2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2
+DIELECTRIC_SLAB mask PERMITTIVITY 3.8 Z_OFFSETS {mask}
 METAL top Z_OFFSETS 1 2
 METAL bottom Z_OFFSETS -2 -1
 CONDUCTOR A SIG
 CONDUCTOR B GND
-BOX CONDUCTOR A LAYER top LL 0 0 UR 2 6
+{trace}
 BOX CONDUCTOR B LAYER bottom LL 0 0 UR 6 2
 DOMAIN_BOX LL 0 0 -3 UR 6 6 3
+"""
+    return pex25d.resolve(pex25d.read_text(source.encode('utf-8')), strict=True)
+
+
+@pytest.mark.parametrize('left_y, mask_volume', [(3.0, 11), (3.1, 65/6), (3.2, 32/3)])
+def test_mesh_preserves_diagonal_mask_crossings(tmp_path: Path, left_y: float, mask_volume: float):
+    # At x=2 the foil edge crosses the mask at y=4, 4.066... or 4.133... µm.
+    # Snapping upward leaves a gap and snapping downward creates an overlap.
+    # Subtract the copper trapezoid under the mask from the uncut 18 µm³.
+    scene = pcb_scene(left_y=left_y)
+    paths = pex25d.export(scene, 'gmsh', str(tmp_path),
+                          options={'mesh_size_edge_um': .5, 'mesh_size_max_um': 2.0})
+    groups = physical_groups(paths[0])
+    assert groups[2, 'SIG'] > 0 and groups[2, 'GND'] > 0
+    copper = 12 + 3 * (left_y + 6)
+    assert meshed_volumes(paths[0]) == pytest.approx({
+        'mask': mask_volume, 'core': 64, 'air': 11*11*9 - 64 - mask_volume - copper,
+    }, rel=1e-9, abs=0)
+
+
+@pytest.mark.parametrize('case', ['valid', 'zero-height', 'overlap', 'non-slab-footprint'])
+def test_direct_mesh_validates_ground_plane_slabs(tmp_path: Path, case: str):
+    # A finite slab can be used without a finite reference. Its 6×6 footprint
+    # occupies only part of the 8×8 window, even with a ground plane.
+    scene = pex25d.resolve(pex25d.read_text(b"""PEX25D 1.0 REQUIRES CAPABILITIES DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
+UNITS LENGTH um GRID 0.1
+GROUND_PLANE bulk NET GND Z_OFFSETS -1 0
+DIELECTRIC_BACKGROUND air PERMITTIVITY 1
+DIELECTRIC_SLAB core PERMITTIVITY 4.5 Z_OFFSETS 0 1 OUTER 0 0 6 0 6 6 0 6
+METAL top Z_OFFSETS 1 2
+CONDUCTOR A SIG
+BOX CONDUCTOR A LAYER top LL 1 1 UR 2 5
+DOMAIN_BOX LL -1 -1 -1 UR 7 7 3
 """), strict=True)
+    slab = scene.dielectrics[0]
+    directory = tmp_path/'deck'
+    settings = GmshMeshOptions(mesh_size_edge_um=.5, mesh_size_max_um=2)
+    if case == 'valid':
+        mesh = write_mesh(scene, settings, str(directory))
+        assert meshed_volumes(mesh.msh_path)['core'] == pytest.approx(36, rel=1e-9, abs=0)
+        return
+    if case == 'zero-height':
+        slab.zhigh = slab.zlow
+    elif case == 'overlap':
+        other = scene.dielectrics.add()
+        other.CopyFrom(slab)
+        other.name = 'other'
+        other.permittivity = 1.5
+    else:
+        slab.kind = pex25d.proto.dielectric.DIELECTRIC_KIND_SIMPLE
+    with pytest.raises(ExportError, match='PEX25D-E0214'):
+        write_mesh(scene, settings, str(directory))
+    assert not directory.exists()
 
 
 def test_pcb_mesh_preserves_finite_copper_mask_window_bore_and_lower_air(tmp_path: Path):

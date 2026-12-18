@@ -30,8 +30,9 @@ set of prisms. Where several solids claim a point, the occupancy rule decides:
 conductors and the ground plane first, then the dielectrics by ascending wrap
 depth (the order a resolved scene lists them in), the background last. Slicing
 the domain at every z where a solid starts or ends makes that rule a sequence of
-2D booleans per slab. The result covers the domain exactly once, which is what a
-volume mesher needs.
+2D booleans per slab. Slab footprints can cross an edge between grid points.
+Keep their subtractions as operands until extrusion so that every volume
+shares the same interface.
 
 Conformal films grow incrementally above and beside their chain's root
 conductor. Their field heights are instead cumulative from its bottom face.
@@ -79,14 +80,25 @@ class Body:
     """Relative permittivity; dielectrics only."""
 
 
-@dataclass
+@dataclass(eq=False)
 class Prism:
-    """A region of one body extruded over [zlow, zhigh], in grid units."""
+    """A footprint extruded over [zlow, zhigh], minus higher-priority prisms."""
 
     body: Body
-    region: kdb.Region
+    footprint: kdb.Region
     zlow: int
     zhigh: int
+    subtract: Tuple[Prism, ...] = ()
+
+    @property
+    def region(self) -> kdb.Region:
+        """Occupied region for grid-based inspection. Meshing uses the operands."""
+        if not self.subtract:
+            return self.footprint
+        claimed = kdb.Region()
+        for prism in self.subtract:
+            claimed += prism.footprint
+        return self.footprint - claimed
 
 
 @dataclass
@@ -121,12 +133,17 @@ def scene_solids(scene: PEX25DScene, field_margin_um: float, *,
     padding_grid_units(exterior_padding_um, scene.units)
     try:
         enclosure = None
-        if hasattr(scene, 'electrical_reference') and scene.HasField('electrical_reference'):
+        finite_reference = hasattr(scene, 'electrical_reference') and scene.HasField('electrical_reference')
+        slabs = any(hasattr(d, 'footprint') and (
+            d.kind == pex25d.proto.dielectric.DIELECTRIC_KIND_SLAB or d.HasField('footprint'))
+            for d in scene.dielectrics)
+        if finite_reference or slabs:
             # Callers of the public mesh helper can bypass exporter dispatch.
             report = pex25d.validate(scene)
             if report.num_errors:
-                raise ExportError('Invalid finite-reference scene: ' +
-                                  ', '.join(d.message for d in report.diagnostics))
+                raise ExportError('Invalid PEX25D scene: ' +
+                                  ', '.join(f'{d.code} {d.message}' for d in report.diagnostics))
+        if finite_reference:
             ref = scene.electrical_reference
             if ref.exterior != ref.GROUNDED or not ref.HasField('box'):
                 raise ExportError('A finite mesh needs a GROUNDED enclosure. OPEN has no finite boundary')
@@ -135,7 +152,7 @@ def scene_solids(scene: PEX25DScene, field_margin_um: float, *,
             if exterior_padding_um:
                 raise ExportError('An explicit enclosure cannot be combined with exterior padding')
             enclosure = ref.box
-        solids = _SolidsBuilder(scene, field_margin_um).build()
+        solids = _SolidsBuilder(scene, field_margin_um, finite_reference=finite_reference, slabs=slabs).build()
         return _with_exterior(solids, exterior_padding_um, enclosure)
     except GroundGeometryError as exc:
         raise ExportError(f"Gmsh ground geometry cannot be represented: {exc}") from exc
@@ -170,7 +187,7 @@ def _with_exterior(solids: SceneSolids, padding_um: float, enclosure: Optional[B
 
 
 class _SolidsBuilder:
-    def __init__(self, scene: PEX25DScene, field_margin_um: float):
+    def __init__(self, scene: PEX25DScene, field_margin_um: float, *, finite_reference: bool, slabs: bool):
         self.scene = scene
         self.grid_um = float(grid_um(scene.units))
         self.field_margin = int(round(field_margin_um / self.grid_um))
@@ -183,10 +200,8 @@ class _SolidsBuilder:
         # A finite slab can have several islands and drilled openings. Use
         # KPEX's material footprints and enclosure checks before subtracting
         # copper, so that panel and volume exports see the same material.
-        self.finite_reference = hasattr(scene, 'electrical_reference') and scene.HasField('electrical_reference')
-        if self.finite_reference or any(hasattr(d, 'footprint') and
-                                        d.kind == pex25d.proto.dielectric.DIELECTRIC_KIND_SLAB
-                                        for d in scene.dielectrics):
+        self.finite_reference = finite_reference
+        if finite_reference or slabs:
             physical = physical_solids(scene, field_margin_um=field_margin_um)
             self._bodies = {}
             self.field = physical.field
@@ -401,6 +416,7 @@ class _SolidsBuilder:
         for z0, z1 in zip(zs, zs[1:]):
             claimed = kdb.Region()
             conductors = kdb.Region()
+            occupied: List[Prism] = []
             for body, body_claims in claims:
                 region = kdb.Region()
                 for claim_region, claim_zlow, claim_zhigh in body_claims:
@@ -414,6 +430,16 @@ class _SolidsBuilder:
                             f"Conductor '{body.name}' overlaps another net "
                             f"at z {z0}…{z1} (grid units)")
                     conductors += region
+                if self._bodies is not None:
+                    # Intersecting a diagonal with a slab boundary can create
+                    # fractional vertices. Rounding just one side of that
+                    # interface would create a gap or an overlap.
+                    if not region.is_empty():
+                        cuts = tuple(occupied) if body.kind == BodyKind.DIELECTRIC else ()
+                        prism = Prism(body, region, z0, z1, cuts)
+                        prisms.append(prism)
+                        occupied.append(prism)
+                    continue
                 region -= claimed
                 claimed += region
 
