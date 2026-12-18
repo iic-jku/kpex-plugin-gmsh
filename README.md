@@ -23,6 +23,22 @@ Output:
 
 Conductors are not meshed, as electrostatics only needs their surfaces.
 
+## Finite PCB geometry
+
+For a board with `ELECTRICAL_REFERENCE`, specify `EXTERIOR GROUNDED` and
+the six enclosure faces. Set the independent physical window with `DOMAIN_BOX`
+or `DOMAIN_MARGIN`. The mesh includes air below the board. The slab outlines
+and holes set the dielectric volumes, including any solder-mask windows.
+Only background fills the gap from the physical window to the walls.
+
+The mesh retains the finite reference net as a terminal. The
+`outer_boundary` group covers the enclosure faces. Apply zero potential to
+that group in the field solver. The `body_names.json` map records the selected
+reference net and identifies floating bodies.
+
+A nonzero `exterior_padding_um` conflicts with explicit walls. The exporter
+rejects an `OPEN` exterior because it has no finite boundary to mesh.
+
 ## Ground openings and electrical identity
 
 `GROUND_CUTOUT` polygons remove parts of the reference plane. Overlapping openings
@@ -115,8 +131,13 @@ this API to integrate electric displacement on closed surfaces around conductors
 
 ## Requirements
 
-- `kpex>=0.12.0,<1` (plugin API `v1` is provisional)
+- `kpex>=0.15.0,<1` (plugin API `v1` is provisional)
 - gmsh ≥ 4.12. IIC-OSIC-TOOLS provides 4.12.1 from APT, and PyPI has no Linux aarch64 wheel, so the code sticks to the 4.12 API.
+
+For PCB meshes, `kpex` must provide `FINITE_REFERENCE`, `DIELECTRIC_SLABS`
+and `DIELECTRIC_SLAB_FOOTPRINTS`. CI tests the exact core revision in
+`.github/workflows/ci.yml`. Before tagging this plugin, publish the matching
+core and replace the sibling source override with a dependency on that release.
 
 ## Development
 

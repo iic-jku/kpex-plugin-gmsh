@@ -58,7 +58,7 @@ if TYPE_CHECKING:
     from kpex_protobuf.kpex.result.electrostatic_domain_pb2 import ElectrostaticDomain
 
     from .options import GmshMeshOptions
-    from .solids import Body, SceneSolids
+    from .solids import Body, Prism, SceneSolids
 
 OUTER_BOUNDARY = 'outer_boundary'
 
@@ -246,12 +246,20 @@ def _build(gmsh: Any, solids: SceneSolids, result: MeshResult,
 
     occ = gmsh.model.occ
     body_of_volume: Dict[int, Body] = {}
+    prism_volumes: Dict[Prism, List[Tuple[int, int]]] = {}
     for prism in solids.prisms:
         z = solids.um(prism.zlow)
         height = solids.um(prism.zhigh - prism.zlow)
-        for polygon in prism.region.each():
-            for volume in _extrude(occ, polygon, z, height, solids.grid_um):
-                body_of_volume[volume] = prism.body
+        parts = [(3, volume) for polygon in prism.footprint.each()
+                 for volume in _extrude(occ, polygon, z, height, solids.grid_um)]
+        # Reuse the actual copper and dielectric volumes as cutters so all
+        # sides of a sloping interface share the same intersection.
+        tools = [part for earlier in prism.subtract for part in prism_volumes[earlier]]
+        if tools:
+            parts, _ = occ.cut(parts, tools, removeTool=False)
+        prism_volumes[prism] = parts
+        for _, volume in parts:
+            body_of_volume[volume] = prism.body
     debug(f"{len(body_of_volume)} volumes before fragmenting")
 
     inputs = [(3, volume) for volume in body_of_volume]

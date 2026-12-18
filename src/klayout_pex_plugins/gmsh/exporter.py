@@ -45,7 +45,11 @@ class GmshSceneExporter(PEX25DSceneExporter):
 
     @classmethod
     def supported_capabilities(cls) -> FrozenSet[SceneCapability]:
-        return frozenset({SceneCapability.GROUND_CUTOUTS, SceneCapability.ELECTRICAL_IDENTITY})
+        supported = {SceneCapability.GROUND_CUTOUTS, SceneCapability.ELECTRICAL_IDENTITY}
+        if hasattr(SceneCapability, 'FINITE_REFERENCE'):
+            supported.update({SceneCapability.FINITE_REFERENCE, SceneCapability.DIELECTRIC_SLABS,
+                              SceneCapability.DIELECTRIC_SLAB_FOOTPRINTS})
+        return frozenset(supported)
 
     def export(self,
                scene: PEX25DScene,
