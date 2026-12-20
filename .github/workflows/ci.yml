@@ -76,7 +76,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         repository: iic-jku/kpex
-        ref: a082ce81794f541c1fc67646f34195694c27c4b7
+        ref: 659d74e5bb1748eb16029bd06b3719c1cfb7c7b4
         path: kpex
 
     - name: "[🐍] Setup python ${{ matrix.python-version }}"
@@ -147,7 +147,7 @@ jobs:
       uses: actions/checkout@v7
       with:
         repository: iic-jku/kpex
-        ref: a082ce81794f541c1fc67646f34195694c27c4b7
+        ref: 659d74e5bb1748eb16029bd06b3719c1cfb7c7b4
         path: kpex
 
 

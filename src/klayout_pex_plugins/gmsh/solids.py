@@ -76,7 +76,7 @@ class Body:
 @dataclass(eq=False)
 class Prism:
     """
-    The region a body occupies from zlow to zhigh, rounded to the grid.
+    The region a body occupies from zlow to zhigh, rounded to the grid, which can lose a sliver.
     Meshing extrudes the footprint and subtracts the volumes of the earlier prisms.
     """
 
