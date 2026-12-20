@@ -72,11 +72,11 @@ jobs:
 
     # Coordinated development checkouts match the source entries in poetry.lock.
     # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core domain contract
+    - name: Checkout matching core occupied scene solids
       uses: actions/checkout@v7
       with:
         repository: iic-jku/kpex
-        ref: 5dd391bb98090ed4ac980dffe73751fd7cfd5935
+        ref: a082ce81794f541c1fc67646f34195694c27c4b7
         path: kpex
 
     - name: "[🐍] Setup python ${{ matrix.python-version }}"
@@ -143,11 +143,11 @@ jobs:
 
     # Coordinated development checkouts match the source entries in poetry.lock.
     # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core domain contract
+    - name: Checkout matching core occupied scene solids
       uses: actions/checkout@v7
       with:
         repository: iic-jku/kpex
-        ref: 5dd391bb98090ed4ac980dffe73751fd7cfd5935
+        ref: a082ce81794f541c1fc67646f34195694c27c4b7
         path: kpex
 
 

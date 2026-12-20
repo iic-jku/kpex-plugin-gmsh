@@ -94,16 +94,16 @@ def test_invalid_exporter_padding_is_rejected(bad: Any):
 
 def test_padding_rejects_native_coordinate_overflow_before_box_creation(two_nets: PEX25DScene):
     from unittest.mock import patch
-    from klayout_pex_plugins.gmsh.solids import _SolidsBuilder
     base = scene_solids(two_nets, 8)
     # The protobuf can hold this extent, but KLayout's native coordinate cannot.
     # Stop before a wrapped box could become apparently valid small geometry.
-    with patch.object(_SolidsBuilder, 'build', return_value=base), patch(
-            'klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as box:
+    with patch('klayout_pex_plugins.gmsh.solids.occupied_scene_solids'), \
+            patch('klayout_pex_plugins.gmsh.solids._grouped', return_value=base), \
+            patch('klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as box:
         with pytest.raises(ExportError, match='cannot be represented'):
             scene_solids(two_nets, 8, exterior_padding_um=2147483.647)
-        # Only the original physical field is constructed, never the padded box.
-        assert box.call_count == 1
+        # The padded box is never constructed.
+        box.assert_not_called()
 
 
 def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal(two_nets: PEX25DScene,
