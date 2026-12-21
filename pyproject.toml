@@ -43,6 +43,7 @@ grpcio-tools = ">=1.81,<1.82"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = ["error::EncodingWarning"]
 
 [build-system]
 requires = ["poetry-core>=2.0"]
