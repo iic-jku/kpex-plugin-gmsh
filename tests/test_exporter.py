@@ -104,7 +104,7 @@ def test_default_sizes_come_from_the_thinnest_conductor_layer(two_nets, tmp_path
     result = write_mesh(two_nets, GmshMeshOptions(), str(tmp_path))
     assert result.mesh_size_edge_um == pytest.approx(0.4)      # met1 and met2
     assert result.mesh_size_max_um == pytest.approx(8.0)
-    document = json.loads(Path(result.groups_path).read_text())
+    document = json.loads(Path(result.groups_path).read_text(encoding='utf-8'))
     assert (document['mesh_size_edge_um'], document['mesh_size_max_um']) == \
         (result.mesh_size_edge_um, result.mesh_size_max_um)
 
@@ -151,7 +151,7 @@ def test_mesh_has_dielectric_volumes_and_terminal_surfaces(two_nets, tmp_path: P
 def test_groups_document_names_every_tag(two_nets, tmp_path: Path):
     result = write_mesh(two_nets, GmshMeshOptions(), str(tmp_path), prefix='tiny_')
     assert result.paths == [str(tmp_path / 'tiny_mesh.msh'), str(tmp_path / 'tiny_mesh.json')]
-    document = json.loads(Path(result.groups_path).read_text())
+    document = json.loads(Path(result.groups_path).read_text(encoding='utf-8'))
     assert document['mesh'] == 'tiny_mesh.msh'
     assert document['length_unit_m'] == 1e-6
     assert document['terminals'][1] == {'tag': 2, 'name': 'neta'}
@@ -160,7 +160,7 @@ def test_groups_document_names_every_tag(two_nets, tmp_path: Path):
 
 
 def test_touching_nets_are_rejected(tmp_path: Path):
-    text = (DATA / 'two_nets.pex25d').read_text().replace(
+    text = (DATA / 'two_nets.pex25d').read_text(encoding='utf-8').replace(
         'OUTER 2.0 0.0 3.0 0.0 3.0 1.0 2.0 1.0', 'OUTER 1.0 0.0 3.0 0.0 3.0 1.0 1.0 1.0')
     scene = pex25d.resolve(pex25d.read_text(text.encode()))
     with pytest.raises(pex25d.ExportError, match="'neta' and 'netb' touch"):

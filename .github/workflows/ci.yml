@@ -62,6 +62,7 @@ jobs:
 
     env:
       KPEX_KLAYOUT_EXE: /nonexistent
+      PYTHONWARNDEFAULTENCODING: '1'
       OMP_NUM_THREADS: '2'
       OPENBLAS_NUM_THREADS: '2'
 
