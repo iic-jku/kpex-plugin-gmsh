@@ -71,15 +71,6 @@ jobs:
       with:
         path: kpex-plugin-gmsh
 
-    # Coordinated development checkouts match the source entries in poetry.lock.
-    # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core occupied scene solids
-      uses: actions/checkout@v7
-      with:
-        repository: iic-jku/kpex
-        ref: 4b1966c58521749bdc6515356f028e7053a0de14
-        path: kpex
-
     - name: "[🐍] Setup python ${{ matrix.python-version }}"
       uses: actions/setup-python@v7
       with:
@@ -107,22 +98,11 @@ jobs:
         sudo apt-get update
         sudo apt-get install --yes libgl1 libglu1-mesa libgomp1 libxcursor1 libxft2 libxinerama1 libxrender1
 
-    - name: Prepare core protobuf and technology data
+    - name: Check lock file and install locked dependencies
       run: |
         poetry check --lock
-        poetry install --no-interaction --no-root --no-directory
-        python_exe="$(poetry env info --executable | tr -d '\r')"
-        (
-          cd ../kpex
-          "$python_exe" scripts/build/generate_protobuf.py
-          "$python_exe" scripts/gen_tech_pb kpex_protobuf
-        )
-
-    - name: Install locked coordinated dependencies
-      run: |
         poetry install --no-interaction
         poetry run python -m pip check
-        poetry run python -c "from kpex.plugin_api.v1.electrostatic_domain import domain_geometry"
 
     - name: "[🐍] Run tests"
       run: poetry run pytest --color no -rA
@@ -141,16 +121,6 @@ jobs:
     - uses: actions/checkout@v7
       with:
         path: kpex-plugin-gmsh
-
-    # Coordinated development checkouts match the source entries in poetry.lock.
-    # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core occupied scene solids
-      uses: actions/checkout@v7
-      with:
-        repository: iic-jku/kpex
-        ref: 4b1966c58521749bdc6515356f028e7053a0de14
-        path: kpex
-
 
     - name: "[🐍] Setup python"
       uses: actions/setup-python@v7

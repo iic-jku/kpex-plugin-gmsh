@@ -135,9 +135,7 @@ this API to integrate electric displacement on closed surfaces around conductors
 - gmsh ≥ 4.12. IIC-OSIC-TOOLS provides 4.12.1 from APT, and PyPI has no Linux aarch64 wheel, so the code sticks to the 4.12 API.
 
 For PCB meshes, `kpex` must provide `FINITE_REFERENCE`, `DIELECTRIC_SLABS`
-and `DIELECTRIC_SLAB_FOOTPRINTS`. CI tests the exact core revision in
-`.github/workflows/ci.yml`. Before tagging this plugin, publish the matching
-core and replace the sibling source override with a dependency on that release.
+and `DIELECTRIC_SLAB_FOOTPRINTS`.
 
 ## Development
 

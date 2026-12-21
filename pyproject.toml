@@ -29,12 +29,6 @@ gmsh = "klayout_pex_plugins.gmsh:create_exporter"
 [tool.poetry]
 packages = [{ include = "klayout_pex_plugins/gmsh", from = "src" }]
 
-# Resolve the coordinated, unreleased packages from sibling checkouts for development.
-# Published wheel metadata uses the version constraints in project.dependencies above.
-# Replace these source overrides with released index packages before tagging this plugin.
-[tool.poetry.dependencies]
-kpex = {path = "../kpex", develop = false}
-
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0"
 allure-pytest = ">=2.13.5"
