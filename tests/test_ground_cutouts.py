@@ -30,13 +30,12 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import klayout.db as kdb
 import pytest
 
 from kpex import pex25d
 from kpex.plugin_api.v1 import SceneCapability
 from klayout_pex_plugins.gmsh import GmshMeshOptions, GmshSceneExporter, write_mesh
-from klayout_pex_plugins.gmsh.solids import BodyKind, _SolidsBuilder, scene_solids
+from klayout_pex_plugins.gmsh.solids import BodyKind, scene_solids
 from .test_exporter import meshed_volumes, physical_groups
 from .test_solids import body_at
 
@@ -54,6 +53,16 @@ def test_cutout_union_and_holes_preserve_reference_islands_and_coatings(ground_c
     assert body_at(solids, -1.5, 0.25, .05) == 'signal'
     assert body_at(solids, 2.5, 0, -.2) == 'air'
     assert ground_cutout.SerializeToString(deterministic=True) == before
+
+
+def test_domain_box_below_the_ground_plane_adds_background(ground_cutout: Any):
+    # DOMAIN_BOX reaches z -1 µm, 0.6 µm below the ground plane (z -0.4..0). The field through
+    # the cutouts continues there, instead of ending at the ground plane's bottom face.
+    solids = scene_solids(ground_cutout, 8)
+    assert (solids.zlow, solids.zhigh) == (-1000, 1000)
+    assert body_at(solids, 2.5, 0, -0.7) == 'air'       # below a cutout
+    assert body_at(solids, -2.5, -2.5, -0.7) == 'air'   # below the ground plane
+    assert body_at(solids, -2.5, -2.5, -0.2) == 'VSS'
 
 
 def test_reference_net_merges_contacts_but_profile_name_remains_independent(ground_cutout: Any):
@@ -91,28 +100,17 @@ def test_complete_reference_removal_fails_before_mesh_output(ground_cutout: Any,
 
 
 @pytest.mark.parametrize('axis', ['x', 'y'])
-@pytest.mark.parametrize('edge,accepted', [(2147483646, True), (2147483647, False),
-                                          (2147483648, False), (-2147483647, True),
-                                          (-2147483648, False),
-                                          (-2147483649, False)])
-def test_native_field_boundaries_fail_before_box_construction(ground_cutout: Any, axis: str,
-                                                             edge: int, accepted: bool):
+@pytest.mark.parametrize('edge', [2147483647, 2147483648, -2147483648, -2147483649])
+def test_native_field_boundaries_fail_before_box_construction(ground_cutout: Any, axis: str, edge: int):
+    # KPEX's scene solids own the field and check its native range before constructing
+    # it, accepted values included. A rejected endpoint must stop the mesh.
     ground_cutout.ClearField('ground_plane')
     ground_cutout.ClearField('dielectrics')
     box = ground_cutout.domain.box
     setattr(box.lower_left, axis, edge-10 if edge > 0 else edge)
     setattr(box.upper_right, axis, edge if edge > 0 else edge+10)
-    # Avoid invoking any native boolean with a rejected endpoint. The public
-    # entry point must reject the field before native box construction wraps it.
-    with patch.object(_SolidsBuilder, 'build', return_value=None), patch(
-            'klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as native_box:
-        if accepted:
-            scene_solids(ground_cutout, 8)
-            native_box.assert_called_once()
-        else:
-            with pytest.raises(pex25d.ExportError, match='ground geometry cannot be represented'):
-                scene_solids(ground_cutout, 8)
-            native_box.assert_not_called()
+    with pytest.raises(pex25d.ExportError, match='Export field cannot be represented'):
+        scene_solids(ground_cutout, 8)
 
 
 @pytest.mark.parametrize('floating', [False, True])
@@ -129,8 +127,8 @@ def test_public_export_mesh_has_cutout_volume_and_distinct_terminal_groups(
     assert {name for dim, name in groups if dim == 2} == {
         'VSS', 'FLOATING:VSS' if floating else 'signal', 'outer_boundary'}
     assert all(count > 0 for count in groups.values())
-    # Domain is 36×1.4 um³; subtract ground, oxide and the .5×.5×.2 um contact.
-    assert meshed_volumes(paths[0]) == pytest.approx({'oxide': 2.2, 'air': 39.35}, rel=1e-9)
+    # The DOMAIN_BOX is 36×2 um³; subtract ground (8.8), oxide and the .5×.5×.2 um contact.
+    assert meshed_volumes(paths[0]) == pytest.approx({'oxide': 2.2, 'air': 60.95}, rel=1e-9)
     assert paths[:2] == [str(tmp_path/'cut_mesh.msh'), str(tmp_path/'cut_mesh.json')]
     if floating:
         assert paths[2:] == [str(tmp_path/'cut_body_names.json')]

@@ -31,6 +31,7 @@ from itertools import combinations
 import klayout.db as kdb
 import pytest
 
+from kpex import pex25d
 from klayout_pex_plugins.gmsh.solids import SceneSolids, scene_solids
 
 
@@ -82,3 +83,31 @@ def test_domain_comes_from_the_scene_or_the_margin(two_nets, overlap_plates):
     assert (solids.field.left, solids.field.right) == (-40000, 1540000)
     assert solids.zhigh - 40000 == max(prism.zhigh for prism in solids.prisms
                                        if prism.body.name != 'air')
+
+
+@pytest.mark.parametrize('width', [20, 30])
+def test_slab_keeps_the_wedge_beside_a_sloped_trace(width: int):
+    # The trace's edge falls 0.7 µm over 300 µm and passes the end of the slab 0.047 or 0.07 µm
+    # below its top. On the 0.1 µm grid the wedge of 7/15 or 21/20 µm³ rounds away or not, but
+    # the slab claims it either way: meshing extrudes its footprint and subtracts the trace.
+    source = f"""PEX25D 1.0 REQUIRES CAPABILITIES FINITE_REFERENCE,DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
+UNITS LENGTH um GRID 0.1
+ELECTRICAL_REFERENCE NET GND EXTERIOR GROUNDED LL -2 -2 -1 UR 302 3 5
+DIELECTRIC_BACKGROUND air PERMITTIVITY 1
+METAL copper Z_OFFSETS 2 3
+METAL bottom Z_OFFSETS 0.1 0.2
+CONDUCTOR A SIG
+CONDUCTOR B GND
+BOX CONDUCTOR B LAYER bottom LL 0 0 UR 20 1
+POLYGON CONDUCTOR A LAYER copper OUTER 0 0 300 0 0 0.7
+DIELECTRIC_SLAB core PERMITTIVITY 4.5 Z_OFFSETS 2 3 OUTER 0 0 {width} 0 {width} 0.7 0 0.7
+DOMAIN_BOX LL -1 -1 0 UR 301 2 4
+"""
+    solids = scene_solids(pex25d.resolve(pex25d.read_text(source.encode('utf-8')), strict=True), field_margin_um=0)
+    (trace,) = [prism for prism in solids.prisms if prism.body.name == 'SIG']
+    (core,) = [prism for prism in solids.prisms if prism.body.name == 'core']
+    assert (core.zlow, core.zhigh) == (20, 30)
+    assert (core.footprint ^ kdb.Region(kdb.Box(0, 0, width * 10, 7))).is_empty()
+    assert core.subtract == (trace,)
+    (air,) = [prism for prism in solids.prisms if prism.body.name == 'air' and prism.zlow == 20]
+    assert core in air.subtract

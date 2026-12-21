@@ -95,7 +95,7 @@ How the default edge size does on the ihp-sg13g2 test design `overlap_plates_100
 
 ## How the mesh is built
 
-- **Occupancy:** the domain is sliced at every z where a solid starts or ends. Per slab, conductors and the ground plane claim their regions first, then the dielectrics by wrap depth, then the background. The resulting prisms fill the domain exactly once.
+- **Occupancy:** KPEX `occupied_scene_solids` slices the domain at every z where a solid starts or ends. Per slab, conductors and the ground plane claim their regions first, then the dielectrics by wrap depth, then the background. The resulting prisms fill the domain exactly once. Where an interface crosses between grid points, OpenCASCADE forms it by exact booleans instead of rounding it to the grid.
 - **Conformal films:** top and side thicknesses add along the WRAPS chain. `THICKNESS_ON_FIELD` is the cumulative height from the root conductor's bottom, including earlier films. An outer film adds material on the field only above the earlier films' occupied height. This field coverage also exists when the root layer has no conductor shapes.
 - **Conformal mesh:** the prisms are extruded with OpenCASCADE and fragmented, so touching solids share faces.
 

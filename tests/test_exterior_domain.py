@@ -94,16 +94,16 @@ def test_invalid_exporter_padding_is_rejected(bad: Any):
 
 def test_padding_rejects_native_coordinate_overflow_before_box_creation(two_nets: PEX25DScene):
     from unittest.mock import patch
-    from klayout_pex_plugins.gmsh.solids import _SolidsBuilder
     base = scene_solids(two_nets, 8)
     # The protobuf can hold this extent, but KLayout's native coordinate cannot.
     # Stop before a wrapped box could become apparently valid small geometry.
-    with patch.object(_SolidsBuilder, 'build', return_value=base), patch(
-            'klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as box:
+    with patch('klayout_pex_plugins.gmsh.solids.occupied_scene_solids'), \
+            patch('klayout_pex_plugins.gmsh.solids._grouped', return_value=base), \
+            patch('klayout_pex_plugins.gmsh.solids.kdb.Box', wraps=kdb.Box) as box:
         with pytest.raises(ExportError, match='cannot be represented'):
             scene_solids(two_nets, 8, exterior_padding_um=2147483.647)
-        # Only the original physical field is constructed, never the padded box.
-        assert box.call_count == 1
+        # The padded box is never constructed.
+        box.assert_not_called()
 
 
 def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal(two_nets: PEX25DScene,
@@ -142,12 +142,12 @@ def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal
         gmsh.finalize()
 
 
-def pcb_scene(*, left_y: Optional[float] = None) -> PEX25DScene:
+def pcb_scene(*, left_y: Optional[float] = None, pad: str = '', mask: Optional[str] = None) -> PEX25DScene:
     if left_y is None:
-        mask = '2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2'
+        mask = mask or '2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2'
         trace = 'BOX CONDUCTOR A LAYER top LL 0 0 UR 2 6'
     else:
-        mask = '1 2.5 OUTER 0 0 2 0 2 6 0 6'
+        mask = mask or '1 2.5 OUTER 0 0 2 0 2 6 0 6'
         trace = f'POLYGON CONDUCTOR A LAYER top OUTER 0 0 6 0 6 6 0 {left_y}'
     source = f"""PEX25D 1.0 REQUIRES CAPABILITIES FINITE_REFERENCE,DIELECTRIC_SLABS,DIELECTRIC_SLAB_FOOTPRINTS
 UNITS LENGTH um GRID 0.1
@@ -160,6 +160,7 @@ METAL bottom Z_OFFSETS -2 -1
 CONDUCTOR A SIG
 CONDUCTOR B GND
 {trace}
+{pad}
 BOX CONDUCTOR B LAYER bottom LL 0 0 UR 6 2
 DOMAIN_BOX LL 0 0 -3 UR 6 6 3
 """
@@ -179,6 +180,35 @@ def test_mesh_preserves_diagonal_mask_crossings(tmp_path: Path, left_y: float, m
     copper = 12 + 3 * (left_y + 6)
     assert meshed_volumes(paths[0]) == pytest.approx({
         'mask': mask_volume, 'core': 64, 'air': 11*11*9 - 64 - mask_volume - copper,
+    }, rel=1e-9, abs=0)
+
+
+def test_mesh_takes_overlapping_shapes_of_a_conductor_as_drawn(tmp_path: Path):
+    # The pad crosses the foil's edge from (0, 3.1) to (6, 6) at x = 24/29 µm, between grid points,
+    # and adds the 0.4 µm high triangle above it: 24/145 µm² of copper under the mask. Rounding the
+    # union of pad and foil there would turn the whole edge about the crossing.
+    scene = pcb_scene(left_y=3.1, pad='BOX CONDUCTOR A LAYER top LL 0 0 UR 1 3.5')
+    paths = pex25d.export(scene, 'gmsh', str(tmp_path),
+                          options={'mesh_size_edge_um': .5, 'mesh_size_max_um': 2.0})
+    mask = 65/6 - 24/145
+    copper = 12 + 3 * (3.1 + 6) + 24/145
+    assert meshed_volumes(paths[0]) == pytest.approx({
+        'mask': mask, 'core': 64, 'air': 11*11*9 - 64 - mask - copper,
+    }, rel=1e-9, abs=0)
+
+
+def test_mesh_takes_overlapping_shapes_of_a_slab_as_drawn(tmp_path: Path):
+    # The mask repeats the foil, whose edge runs from (0, 3.1) to (6, 6) µm, and adds the pad of
+    # the test above, which crosses that edge between grid points. Beside the foil, up to z = 2 µm,
+    # it leaves only the pad's 24/145 µm² above the edge; above, to z = 2.5 µm, the union of both.
+    # Rounding the mask's union would turn its edge about the crossing, above the foil's.
+    scene = pcb_scene(left_y=3.1, mask='1 2.5 OUTER 0 0 6 0 6 6 0 3.1 OUTER 0 0 1 0 1 3.5 0 3.5')
+    paths = pex25d.export(scene, 'gmsh', str(tmp_path),
+                          options={'mesh_size_edge_um': .5, 'mesh_size_max_um': 2.0})
+    mask = 24/145 + .5 * (3 * (3.1 + 6) + 24/145)
+    copper = 12 + 3 * (3.1 + 6)
+    assert meshed_volumes(paths[0]) == pytest.approx({
+        'mask': mask, 'core': 64, 'air': 11*11*9 - 64 - mask - copper,
     }, rel=1e-9, abs=0)
 
 

@@ -267,7 +267,8 @@ def _build(gmsh: Any, solids: SceneSolids, result: MeshResult,
              for p in partitions]
     partition_faces: List[List[int]] = []
     if len(inputs) > 1 or boxes:
-        # The prisms are disjoint, so each fragment comes from exactly one of them.
+        # The prisms are disjoint, so each fragment comes from one body, also where
+        # the shapes of one footprint overlap.
         _, children = occ.fragment(inputs[:1], inputs[1:] + boxes)
         occ.synchronize()
         for parts in children[len(inputs):]:
