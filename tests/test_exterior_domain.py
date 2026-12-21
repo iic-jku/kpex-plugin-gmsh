@@ -142,7 +142,7 @@ def test_positive_padding_mesh_preserves_materials_and_closes_substrate_terminal
         gmsh.finalize()
 
 
-def pcb_scene(*, left_y: Optional[float] = None) -> PEX25DScene:
+def pcb_scene(*, left_y: Optional[float] = None, pad: str = '') -> PEX25DScene:
     if left_y is None:
         mask = '2 2.5 OUTER 0 0 2 0 2 6 0 6 HOLE 0.5 2 0.5 4 1.5 4 1.5 2'
         trace = 'BOX CONDUCTOR A LAYER top LL 0 0 UR 2 6'
@@ -160,6 +160,7 @@ METAL bottom Z_OFFSETS -2 -1
 CONDUCTOR A SIG
 CONDUCTOR B GND
 {trace}
+{pad}
 BOX CONDUCTOR B LAYER bottom LL 0 0 UR 6 2
 DOMAIN_BOX LL 0 0 -3 UR 6 6 3
 """
@@ -179,6 +180,20 @@ def test_mesh_preserves_diagonal_mask_crossings(tmp_path: Path, left_y: float, m
     copper = 12 + 3 * (left_y + 6)
     assert meshed_volumes(paths[0]) == pytest.approx({
         'mask': mask_volume, 'core': 64, 'air': 11*11*9 - 64 - mask_volume - copper,
+    }, rel=1e-9, abs=0)
+
+
+def test_mesh_takes_overlapping_shapes_of_a_conductor_as_drawn(tmp_path: Path):
+    # The pad crosses the foil's edge from (0, 3.1) to (6, 6) at x = 24/29 µm, between grid points,
+    # and adds the 0.4 µm high triangle above it: 24/145 µm² of copper under the mask. Rounding the
+    # union of pad and foil there would turn the whole edge about the crossing.
+    scene = pcb_scene(left_y=3.1, pad='BOX CONDUCTOR A LAYER top LL 0 0 UR 1 3.5')
+    paths = pex25d.export(scene, 'gmsh', str(tmp_path),
+                          options={'mesh_size_edge_um': .5, 'mesh_size_max_um': 2.0})
+    mask = 65/6 - 24/145
+    copper = 12 + 3 * (3.1 + 6) + 24/145
+    assert meshed_volumes(paths[0]) == pytest.approx({
+        'mask': mask, 'core': 64, 'air': 11*11*9 - 64 - mask - copper,
     }, rel=1e-9, abs=0)
 
 
