@@ -6,7 +6,7 @@ gmsh volume meshes of [KPEX](https://github.com/iic-jku/kpex) PEX25D scenes, for
 
 ## Usage
 
-This version (`0.4.0`) requires `kpex >= 0.16.3`.
+This version (`0.4.1`) requires `kpex >= 0.16.3`.
 
 ```bash
 pip install kpex-plugin-gmsh
