@@ -6,7 +6,7 @@ gmsh volume meshes of [KPEX](https://github.com/iic-jku/kpex) PEX25D scenes, for
 
 ## Usage
 
-This version (`0.4.0`) requires `kpex >= 0.15.0`.
+This version (`0.4.0`) requires `kpex >= 0.16.3`.
 
 ```bash
 pip install kpex-plugin-gmsh
@@ -131,7 +131,7 @@ this API to integrate electric displacement on closed surfaces around conductors
 
 ## Requirements
 
-- `kpex>=0.15.0,<1` (plugin API `v1` is provisional)
+- `kpex>=0.16.3,<1` (plugin API `v1` is provisional)
 - gmsh ≥ 4.12. IIC-OSIC-TOOLS provides 4.12.1 from APT, and PyPI has no Linux aarch64 wheel, so the code sticks to the 4.12 API.
 
 For PCB meshes, `kpex` must provide `FINITE_REFERENCE`, `DIELECTRIC_SLABS`

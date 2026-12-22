@@ -14,7 +14,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
 ]
 dependencies = [
-    "kpex>=0.15.0,<1",
+    "kpex>=0.16.3,<1",
     # IIC-OSIC-TOOLS provides gmsh 4.12.1.dev1 from APT, and PyPI has no Linux aarch64
     # wheel: a higher floor would break the install there. Use the 4.12 API only.
     "gmsh>=4.12",
