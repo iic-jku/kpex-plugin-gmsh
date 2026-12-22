@@ -71,15 +71,6 @@ jobs:
       with:
         path: kpex-plugin-gmsh
 
-    # Coordinated development checkouts match the source entries in poetry.lock.
-    # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core occupied scene solids
-      uses: actions/checkout@v7
-      with:
-        repository: iic-jku/kpex
-        ref: 4b1966c58521749bdc6515356f028e7053a0de14
-        path: kpex
-
     - name: "[🐍] Setup python ${{ matrix.python-version }}"
       uses: actions/setup-python@v7
       with:
@@ -107,22 +98,11 @@ jobs:
         sudo apt-get update
         sudo apt-get install --yes libgl1 libglu1-mesa libgomp1 libxcursor1 libxft2 libxinerama1 libxrender1
 
-    - name: Prepare core protobuf and technology data
+    - name: Check lock file and install locked dependencies
       run: |
         poetry check --lock
-        poetry install --no-interaction --no-root --no-directory
-        python_exe="$(poetry env info --executable | tr -d '\r')"
-        (
-          cd ../kpex
-          "$python_exe" scripts/build/generate_protobuf.py
-          "$python_exe" scripts/gen_tech_pb kpex_protobuf
-        )
-
-    - name: Install locked coordinated dependencies
-      run: |
         poetry install --no-interaction
         poetry run python -m pip check
-        poetry run python -c "from kpex.plugin_api.v1.electrostatic_domain import domain_geometry"
 
     - name: "[🐍] Run tests"
       run: poetry run pytest --color no -rA
@@ -142,16 +122,6 @@ jobs:
       with:
         path: kpex-plugin-gmsh
 
-    # Coordinated development checkouts match the source entries in poetry.lock.
-    # Replace the source lock entries with index packages before release.
-    - name: Checkout matching core occupied scene solids
-      uses: actions/checkout@v7
-      with:
-        repository: iic-jku/kpex
-        ref: 4b1966c58521749bdc6515356f028e7053a0de14
-        path: kpex
-
-
     - name: "[🐍] Setup python"
       uses: actions/setup-python@v7
       with:
@@ -170,6 +140,43 @@ jobs:
           echo "The wheel ships klayout_pex_plugins/__init__.py"
           exit 1
         fi
+
+    # The tests use the core pinned in poetry.lock, so they cannot see a minimum core version
+    # without the API that the plugin imports. Importing every module also reaches the core
+    # API that the exporter's entry point does not import yet.
+    - name: "[🐍] Import plugin with the lowest released core the wheel admits"
+      run: |
+        python -m pip install packaging
+        python - <<'PY'
+        from email.parser import Parser
+        from pathlib import Path
+        import subprocess
+        import venv
+        from zipfile import ZipFile
+        from packaging.requirements import Requirement
+        (wheel,) = Path('dist').glob('*.whl')
+        with ZipFile(wheel) as archive:
+            (metadata,) = [name for name in archive.namelist() if name.endswith('.dist-info/METADATA')]
+            requires = Parser().parsestr(archive.read(metadata).decode('utf-8')).get_all('Requires-Dist')
+        (core,) = [Requirement(r) for r in requires if Requirement(r).name == 'kpex']
+        (lowest,) = [s.version for s in core.specifier if s.operator == '>=']
+        venv.create('../lowest-core', with_pip=True)
+        python = str(Path('../lowest-core/bin/python').resolve())
+        subprocess.run([python, '-m', 'pip', 'install', '--only-binary', ':all:',
+                        f'kpex=={lowest}', str(wheel.resolve())], check=True)
+        subprocess.run([python, '-c', """
+        from importlib import import_module
+        from importlib.metadata import entry_points
+        import pkgutil
+        package = import_module('klayout_pex_plugins.gmsh')
+        for module in pkgutil.walk_packages(package.__path__, package.__name__ + '.'):
+            import_module(module.name)
+        for group in ('klayout_pex.exporters.v1',):
+            loaded = [e.load() for e in entry_points(group=group) if e.value.startswith(package.__name__)]
+            assert loaded, group
+        """], check=True)
+        print(f'Plugin imports with kpex {lowest}')
+        PY
 
     - name: "[🐍] Store dist artifact"
       uses: actions/upload-artifact@v6

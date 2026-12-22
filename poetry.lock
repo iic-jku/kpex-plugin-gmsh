@@ -951,13 +951,15 @@ files = [
 
 [[package]]
 name = "kpex"
-version = "0.15.0"
+version = "0.16.3"
 description = "Parasitic Extraction Tool for KLayout"
 optional = false
-python-versions = ">=3.12,<4.0"
+python-versions = "<4.0,>=3.12"
 groups = ["main"]
-files = []
-develop = false
+files = [
+    {file = "kpex-0.16.3-py3-none-any.whl", hash = "sha256:c1f763cb0d2db6ca80011c0ba7e7a93a39ab1dbc5d720e209a2115f0789e9226"},
+    {file = "kpex-0.16.3.tar.gz", hash = "sha256:a33bdcf2c09f08d057826c85981ef7708f29deb150f561ef20433ab0fd604485"},
+]
 
 [package.dependencies]
 cairosvg = ">=2.7.1"
@@ -969,10 +971,6 @@ protobuf = ">=6.33.5"
 rich = ">=13.9.4"
 rich-argparse = ">=1.6.0"
 scipy = ">=1.14"
-
-[package.source]
-type = "directory"
-url = "../kpex"
 
 [[package]]
 name = "mapbox-earcut"
@@ -1678,4 +1676,4 @@ test = ["pytest", "ruff"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "841b54b753adcbac2d8377c017f835f001a8cd49e52608ef72471f5069a74a3f"
+content-hash = "93a280317e0f63d2970b11979a34b2a1c93f8198e4b0b7bae8dbd08100787791"
